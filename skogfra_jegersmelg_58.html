@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Grieta — Skogfra Jegersmelg</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;1,400&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a2e14;overflow:hidden;width:100vw;height:100vh;font-family:'Crimson Text',serif;color:#c8d8b8}
+canvas{display:block;cursor:crosshair}
+#ui{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#hud{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:5px}
+.lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:#6a8060;margin-bottom:1px}
+.bar{width:170px;height:12px;background:rgba(0,0,0,.6);border:1px solid #2a4820}
+.bfill{height:100%;transition:width .15s}
+#hpf{background:linear-gradient(90deg,#7a1010,#c03030)}
+#expf{background:linear-gradient(90deg,#7a5010,#d4a020)}
+#lvl{font-family:'Cinzel',serif;font-size:11px;color:#d4a020;letter-spacing:2px;margin-top:3px}
+#kc{position:absolute;top:14px;right:14px;text-align:right}
+#kn{font-family:'Cinzel',serif;font-size:28px;color:#7ab648;line-height:1}
+#kl{font-size:10px;letter-spacing:2px;color:#4a6040}
+#bossbar{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);width:380px;display:none;flex-direction:column;align-items:center;gap:3px}
+#bossname{font-family:'Cinzel',serif;font-size:14px;letter-spacing:4px;color:#c03030;text-shadow:0 0 16px rgba(192,48,48,.7)}
+#bossouter{width:100%;height:14px;background:rgba(0,0,0,.7);border:1px solid #802020}
+#bossf{height:100%;background:linear-gradient(90deg,#801010,#c03030);transition:width .25s}
+#ctrl{position:absolute;bottom:14px;left:14px;font-size:10px;color:#4a6040;letter-spacing:1px;line-height:1.9}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#1e3a18 0%,#2a4e1e 40%,#1a3012 100%);z-index:20;pointer-events:all}
+.screen.off{display:none}
+.runes{font-family:'Cinzel',serif;font-size:11px;letter-spacing:6px;color:#7ab648;margin-bottom:14px;opacity:.8}
+.gtitle{font-family:'Cinzel',serif;font-size:clamp(22px,4vw,44px);font-weight:900;letter-spacing:4px;color:#f0fce8;text-shadow:0 2px 24px rgba(122,182,72,.5),0 0 60px rgba(200,255,120,.15);text-align:center;margin-bottom:4px}
+.gsub{font-style:italic;font-size:15px;color:#8ab870;letter-spacing:3px;margin-bottom:44px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(122,182,72,.35);border-top:2px solid rgba(122,182,72,.6);padding:22px 30px;margin-bottom:32px;min-width:300px;border-radius:4px}
+.cname{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:#a8e060;letter-spacing:4px;margin-bottom:3px}
+.cclass{font-size:11px;letter-spacing:3px;color:#7ab648;margin-bottom:14px;opacity:.8}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.si{display:flex;justify-content:space-between;font-size:13px}
+.sn{color:#8ab870;opacity:.8}.sv{color:#e8f8d8;font-weight:600}
+.btn{font-family:'Cinzel',serif;font-size:13px;letter-spacing:4px;color:#1a3010;background:linear-gradient(135deg,#7ab648,#a0d060);border:none;padding:14px 48px;cursor:pointer;transition:all .18s;pointer-events:all;border-radius:3px;box-shadow:0 4px 16px rgba(122,182,72,.35)}
+.btn:hover{background:linear-gradient(135deg,#a0d060,#c8f080);transform:translateY(-2px);box-shadow:0 8px 24px rgba(122,182,72,.5)}
+#deathScreen{background:radial-gradient(ellipse at center,rgba(40,0,0,.35),rgba(6,10,6,.97))}
+.dtitle{font-family:'Cinzel',serif;font-size:46px;font-weight:900;letter-spacing:9px;color:#c03030;text-shadow:0 0 36px rgba(192,48,48,.55);margin-bottom:10px}
+.dsub{font-size:13px;letter-spacing:3px;color:#4a6040;margin-bottom:40px}
+.expg{font-family:'Cinzel',serif;font-size:18px;color:#d4a020;margin-bottom:6px}
+.ugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0;pointer-events:all}
+.ucard{background:rgba(16,26,12,.85);border:1px solid #2a4820;padding:18px 14px;cursor:pointer;transition:all .18s;text-align:center;min-width:130px}
+.ucard:hover{border-color:#7ab648;background:rgba(26,42,18,.9);transform:translateY(-3px);box-shadow:0 6px 20px rgba(122,182,72,.18)}
+.uico{font-size:26px;margin-bottom:7px}
+.unm{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:#7ab648;margin-bottom:3px}
+.uds{font-size:11px;color:#4a6040}
+#victoryScreen{background:radial-gradient(ellipse at center,rgba(20,50,10,.35),rgba(6,10,6,.97))}
+.vtitle{font-family:'Cinzel',serif;font-size:40px;font-weight:900;letter-spacing:7px;color:#d4a020;text-shadow:0 0 36px rgba(212,160,32,.55);margin-bottom:10px}
+#zoneMsg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:15;opacity:0;transition:opacity .6s}
+#zoneMsg .zn{font-family:'Cinzel',serif;font-size:26px;letter-spacing:6px;color:#e0eed0;text-shadow:0 0 24px rgba(122,182,72,.5)}
+#zoneMsg .zs{font-size:13px;letter-spacing:3px;color:#4a6040;margin-top:4px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <div id="hud">
+    <div class="lbl">XP ESTA RUN</div>
+    <div id="sessExpDisplay" style="font-family:'Cinzel',serif;font-size:16px;color:#d4a020;letter-spacing:2px">0</div>
+    <div id="lvl" style="font-size:10px;color:#6a8060;margin-top:2px">NIVEL 1</div>
+  </div>
+  <div id="kc"><div id="kn">0</div><div id="kl">ENEMIGOS</div></div>
+  <div id="lockMsg" style="position:absolute;bottom:44px;right:14px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:#e06030;text-shadow:0 0 10px rgba(220,80,30,.6);pointer-events:none;display:none;text-align:right">🔒 MATA A TODOS LOS ENEMIGOS</div>
+  <div id="bossbar">
+    <div id="bossname">— JEFE —</div>
+    <div id="bossouter"><div id="bossf"></div></div>
+  </div>
+  <div id="ctrl">WASD · Mover &nbsp;|&nbsp; Click izq · Atacar &nbsp;|&nbsp; Click der · Invisibilidad (7s) &nbsp;|&nbsp; 🔒 Mata enemigos para salir del área</div>
+  <button id="pauseBtn" onclick="togglePause()" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:#8ab870;background:rgba(0,0,0,.5);border:1px solid #2a4820;padding:6px 18px;cursor:pointer;pointer-events:all;border-radius:2px">⏸ PAUSA</button>
+</div>
+<div id="zoneMsg"><div class="zn">SKOGFRA JEGERSMELG</div><div class="zs">el bosque de la caza</div></div>
+<div id="cpMsg">✦ CHECKPOINT ✦</div>
+
+<!-- CINEMATIC INTRO -->
+<div class="screen" id="cinematicScreen" style="background:#000;padding:0;overflow:hidden">
+  <canvas id="cinCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%"></canvas>
+  <div id="cinSkip" style="position:absolute;bottom:24px;right:28px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.3);cursor:pointer;pointer-events:all" onclick="skipCinematic()">OMITIR ▶</div>
+</div>
+
+<div class="screen off" id="titleScreen">
+  <div class="runes">DEMO · BOSQUE · LA GRIETA</div>
+  <div class="gtitle">LA GRIETA</div>
+  <div style="font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;color:#7ab648;margin-bottom:28px;opacity:.7">Skogfra Jegersmelg</div>
+
+  <!-- Run selector list -->
+  <div id="runList" style="width:420px;max-height:280px;overflow-y:auto;margin-bottom:18px;display:flex;flex-direction:column;gap:8px"></div>
+
+  <div style="display:flex;gap:12px">
+    <button class="btn" id="newRunBtn" style="padding:12px 28px;font-size:12px">+ NUEVA PARTIDA</button>
+  </div>
+</div>
+
+<!-- New-run creation screen -->
+<div class="screen off" id="newRunScreen">
+  <div class="runes">NUEVA PARTIDA</div>
+  <div class="gtitle" style="font-size:28px;margin-bottom:24px">CREA TU RUN</div>
+  <div class="card" style="width:360px">
+    <div class="cname">MANDY</div>
+    <div class="cclass">LA MENTE — CAZADORA TÉCNICA</div>
+    <div style="margin-top:16px">
+      <div class="lbl" style="margin-bottom:6px">NOMBRE DE LA PARTIDA</div>
+      <input id="runNameInput" type="text" maxlength="20" placeholder="Ej: Mi primera run"
+        style="width:100%;background:rgba(0,0,0,.4);border:1px solid #3a6028;color:#e8f8d8;font-family:'Crimson Text',serif;font-size:15px;padding:8px 10px;outline:none;border-radius:2px"/>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;margin-top:20px">
+    <button class="btn" id="createRunBtn">▶ INICIAR</button>
+    <button class="btn" id="backBtn" style="background:rgba(255,255,255,.08);color:#6a8060;box-shadow:none;padding:14px 22px;font-size:11px">← VOLVER</button>
+  </div>
+</div>
+
+<div class="screen off" id="deathScreen">
+  <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;justify-content:center">
+    <div style="display:flex;flex-direction:column;align-items:center;min-width:220px">
+      <div class="dtitle">CAISTE</div>
+      <div class="dsub">el bosque te ha reclamado</div>
+      <div class="expg" id="expGained">+0 XP ESTA RUN</div>
+      <div id="totalExpDisplay" style="font-family:'Cinzel',serif;font-size:12px;color:#6a8060;letter-spacing:2px;margin-bottom:14px">EXP TOTAL: 0</div>
+      <div class="card" style="min-width:210px;margin-bottom:12px">
+        <div class="cname" style="font-size:14px;margin-bottom:10px">MANDY — STATS</div>
+        <div id="deathMandyStats" class="stats"></div>
+      </div>
+      <!-- Skins button -->
+      <button id="skinsBtn" class="btn" style="padding:9px 22px;font-size:11px;letter-spacing:3px;background:rgba(255,255,255,.1);color:#8ab870;box-shadow:none">👤 PERSONAJES</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <div style="font-size:12px;letter-spacing:2px;color:#8ab870;margin-bottom:10px">ELIGE UNA MEJORA PERMANENTE</div>
+      <div class="ugrid">
+        <div class="ucard" id="upDmg">
+          <div class="uico">🧠</div><div class="unm">DAÑO</div>
+          <div class="uds">+2% daño mental</div>
+          <div id="costDmg" style="margin-top:6px;font-family:'Cinzel',serif;font-size:11px;color:#d4a020">50 EXP</div>
+          <div id="previewDmg" style="font-size:10px;color:#a0e060;margin-top:3px"></div>
+        </div>
+        <div class="ucard" id="upHp">
+          <div class="uico">❤️</div><div class="unm">VIDA</div>
+          <div class="uds">+5% vida máxima</div>
+          <div id="costHp" style="margin-top:6px;font-family:'Cinzel',serif;font-size:11px;color:#d4a020">40 EXP</div>
+          <div id="previewHp" style="font-size:10px;color:#a0e060;margin-top:3px"></div>
+        </div>
+        <div class="ucard" id="upSpd">
+          <div class="uico">💨</div><div class="unm">VELOCIDAD</div>
+          <div class="uds">+3% velocidad</div>
+          <div id="costSpd" style="margin-top:6px;font-family:'Cinzel',serif;font-size:11px;color:#d4a020">35 EXP</div>
+          <div id="previewSpd" style="font-size:10px;color:#a0e060;margin-top:3px"></div>
+        </div>
+      </div>
+      <div id="noExpMsg" style="display:none;font-size:12px;color:#c05040;letter-spacing:2px;margin-top:4px">No tienes suficiente EXP</div>
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center">
+        <button class="btn" id="playAgainBtn">▶ JUGAR DE NUEVO</button>
+        <button class="btn" id="skipBtn" style="padding:10px 22px;font-size:11px;background:rgba(255,255,255,.08);color:#6a8060;box-shadow:none">Sin mejora →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SKINS / CHARACTERS PANEL -->
+<div class="screen off" id="skinsScreen">
+  <div class="runes">PERSONAJES</div>
+  <div class="gtitle" style="font-size:26px;margin-bottom:6px">SELECCIÓN DE PERSONAJE</div>
+  <div style="font-size:12px;color:#4a6040;letter-spacing:2px;margin-bottom:28px">Desbloquea nuevos personajes completando el juego</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px">
+
+    <!-- Slot 1: MANDY — unlocked -->
+    <div style="background:rgba(255,255,255,.07);border:1px solid rgba(122,182,72,.5);border-top:2px solid #7ab648;padding:18px 14px;text-align:center;border-radius:3px;min-width:120px">
+      <div style="width:56px;height:56px;margin:0 auto 10px;position:relative">
+        <canvas id="mandyPreview" width="56" height="56"></canvas>
+      </div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:#a8e060;letter-spacing:2px">MANDY</div>
+      <div style="font-size:10px;color:#6a8060;margin-top:3px">La Mente</div>
+      <div style="font-size:9px;color:#7ab648;margin-top:6px;letter-spacing:1px">✓ DISPONIBLE</div>
+    </div>
+
+    <!-- Slots 2-6: locked -->
+    <div id="skinSlot2" style="background:rgba(0,0,0,.4);border:1px solid #2a3020;padding:18px 14px;text-align:center;border-radius:3px;min-width:120px;opacity:.7">
+      <div style="width:56px;height:56px;margin:0 auto 10px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;filter:blur(1px)">?</div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:#3a4a30;letter-spacing:2px">?????</div>
+      <div style="font-size:9px;color:#3a4a30;margin-top:6px;letter-spacing:1px">🔒 BLOQUEADO</div>
+    </div>
+    <div id="skinSlot3" style="background:rgba(0,0,0,.4);border:1px solid #2a3020;padding:18px 14px;text-align:center;border-radius:3px;min-width:120px;opacity:.7">
+      <div style="width:56px;height:56px;margin:0 auto 10px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;filter:blur(1px)">?</div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:#3a4a30;letter-spacing:2px">?????</div>
+      <div style="font-size:9px;color:#3a4a30;margin-top:6px;letter-spacing:1px">🔒 BLOQUEADO</div>
+    </div>
+    <div id="skinSlot4" style="background:rgba(0,0,0,.4);border:1px solid #2a3020;padding:18px 14px;text-align:center;border-radius:3px;min-width:120px;opacity:.7">
+      <div style="width:56px;height:56px;margin:0 auto 10px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;filter:blur(1px)">?</div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:#3a4a30;letter-spacing:2px">?????</div>
+      <div style="font-size:9px;color:#3a4a30;margin-top:6px;letter-spacing:1px">🔒 BLOQUEADO</div>
+    </div>
+    <div id="skinSlot5" style="background:rgba(0,0,0,.4);border:1px solid #2a3020;padding:18px 14px;text-align:center;border-radius:3px;min-width:120px;opacity:.7">
+      <div style="width:56px;height:56px;margin:0 auto 10px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;filter:blur(1px)">?</div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:#3a4a30;letter-spacing:2px">?????</div>
+      <div style="font-size:9px;color:#3a4a30;margin-top:6px;letter-spacing:1px">🔒 BLOQUEADO</div>
+    </div>
+    <div id="skinSlot6" style="background:rgba(0,0,0,.4);border:1px solid #2a3020;padding:18px 14px;text-align:center;border-radius:3px;min-width:120px;opacity:.7">
+      <div style="width:56px;height:56px;margin:0 auto 10px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;filter:blur(1px)">?</div>
+      <div style="font-family:'Cinzel',serif;font-size:12px;color:#3a4a30;letter-spacing:2px">?????</div>
+      <div style="font-size:9px;color:#3a4a30;margin-top:6px;letter-spacing:1px">🔒 BLOQUEADO</div>
+    </div>
+
+  </div>
+  <button class="btn" id="skinsBackBtn" style="padding:10px 32px;font-size:11px;background:rgba(255,255,255,.12);color:#8ab870;box-shadow:none">← VOLVER</button>
+</div>
+
+<div class="screen off" id="victoryScreen">
+  <div class="runes">VICTORIA</div>
+  <div class="vtitle">TROLL<br>DERROTADO</div>
+  <div style="font-size:14px;color:#4a6040;letter-spacing:3px;margin:14px 0 28px">el bosque ha sido liberado</div>
+  <div id="vstats" style="text-align:center;margin-bottom:28px;font-size:14px;line-height:2;color:#c8d8b8"></div>
+  <button class="btn" id="replayBtn">JUGAR DE NUEVO</button>
+</div>
+
+<!-- PAUSE SCREEN -->
+<div class="screen off" id="pauseScreen" style="background:rgba(6,12,6,.92);backdrop-filter:blur(4px)">
+  <div class="runes">PAUSA</div>
+  <div class="gtitle" style="font-size:30px;margin-bottom:24px">⏸ JUEGO EN PAUSA</div>
+
+  <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:24px">
+    <!-- Mandy live stats -->
+    <div class="card" style="min-width:220px">
+      <div class="cname" style="font-size:14px;margin-bottom:12px">MANDY — STATS</div>
+      <div id="pauseMandyStats" class="stats"></div>
+    </div>
+    <!-- Controls -->
+    <div class="card" style="min-width:220px">
+      <div class="cname" style="font-size:14px;margin-bottom:12px">CONTROLES</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div class="si"><span class="sn">Mover</span><span class="sv" style="font-size:11px">WASD / Flechas</span></div>
+        <div class="si"><span class="sn">Atacar</span><span class="sv" style="font-size:11px">Click izq</span></div>
+        <div class="si"><span class="sn">Invisibilidad</span><span class="sv" style="font-size:11px">Click der</span></div>
+        <div class="si"><span class="sn">Pausar</span><span class="sv" style="font-size:11px">ESC / P</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px">
+    <button class="btn" onclick="togglePause()">▶ CONTINUAR</button>
+    <button class="btn" onclick="quitToMenu()" style="background:rgba(255,255,255,.1);color:#8ab870;box-shadow:none;padding:14px 24px;font-size:11px">⏹ SALIR AL MENÚ</button>
+  </div>
+</div>
+
+<script>
+var canvas = document.getElementById('c');
+var ctx    = canvas.getContext('2d');
+var W = canvas.width  = window.innerWidth;
+var H = canvas.height = window.innerHeight;
+window.addEventListener('resize', function(){
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+// ── INPUT ──────────────────────────────
+var keys = {};
+window.addEventListener('keydown', function(e){
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE'].indexOf(e.code) >= 0) e.preventDefault();
+  if((e.code==='Escape'||e.code==='KeyP') && (running||paused)) togglePause();
+  keys[e.code] = true;
+});
+window.addEventListener('keyup', function(e){ keys[e.code] = false; });
+
+var mouse = { wx:0, wy:0, justDown:false, down:false, rightJustDown:false };
+window.addEventListener('mousemove', function(e){ mouse.wx = e.clientX; mouse.wy = e.clientY; });
+window.addEventListener('mousedown', function(e){
+  if(e.button===0){ mouse.down=true; mouse.justDown=true; }
+  if(e.button===2){ mouse.rightJustDown=true; }
+});
+window.addEventListener('mouseup', function(e){ if(e.button===0){ mouse.down=false; } });
+// Disable right-click context menu on canvas
+canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+// ── WORLD ──────────────────────────────
+var WW = 22000, WH = 22000;  // large canvas, labyrinth uses fraction of it
+var CY = WH/2;
+
+var SEGS = [];
+var CP = { x:0, y:0 };
+var BA = { x:0, y:0, r:500 };
+
+var trees=[], bushes=[], rocks=[], roomTrees=[], walls=[];
+
+function rng(a,b){ return a + Math.random()*(b-a); }
+function ri(a,b){ return Math.floor(rng(a, b+0.99)); }
+
+// Generate a random labyrinth each run
+function generateLabyrinth(){
+  SEGS = [];
+  roomTrees = [];
+
+  // Room size pools
+  var roomSizes = [
+    {w:700,  h:700},
+    {w:850,  h:900},
+    {w:1000, h:1100},
+    {w:900,  h:750},
+    {w:1100, h:800},
+    {w:800,  h:1000},
+    {w:1200, h:1200},
+    {w:650,  h:850}
+  ];
+  // Hall length pool
+  var hallLengths = [500, 600, 700, 800, 650, 750];
+  var hallW = 180; // hall width (cross-section)
+
+  // We build segments as {type, rect:{x,y,w,h}, id}
+  // Direction: 0=East, 1=North, 2=South
+  // We alternate to create labyrinth feel
+
+  var NUM_ROOMS = 6; // c1..c6 (5 regular + alpha wolf) + arena = 7 total
+  var cx = 300, cy = WH/2;
+  var dir = 0;
+
+  // Direction sequence: first East, then random mix of N/E/S
+  var dirs = [0];
+  var lastNS = 0;
+  for(var di=1; di<NUM_ROOMS+1; di++){
+    var choices;
+    if(lastNS >= 1){
+      choices = [0, 0];
+    } else {
+      choices = [0, 1, 2, 0];
+    }
+    var d = choices[ri(0, choices.length-1)];
+    if(d===1||d===2) lastNS++; else lastNS=0;
+    dirs.push(d);
+  }
+
+  // Starting hall
+  SEGS.push({type:'hall', x:0, y:WH/2-hallW/2, w:300, h:hallW, id:'h0',
+    cx:300, cy:WH/2, exitDir:0});
+  cx=300; cy=WH/2;
+
+  var ids = ['c1','c2','c3','c4','c5','c6'];
+  // No checkpoint
+
+  for(var ri2=0; ri2<6; ri2++){
+    var sz = roomSizes[ri2 % roomSizes.length];
+    // Shuffle size slightly
+    sz = {w: sz.w + ri(0,100)-50, h: sz.h + ri(0,100)-50};
+    var hl = hallLengths[ri2 % hallLengths.length];
+    var d = dirs[ri2];
+
+    // Place room based on direction from current connection point
+    var roomX, roomY, hallSeg, hallExitCx, hallExitCy;
+
+    if(d===0){ // East
+      // Hall goes east, room to the right
+      hallSeg = {type:'hall', x:cx, y:cy-hallW/2, w:hl, h:hallW, id:'h'+(ri2+1)};
+      roomX = cx + hl;
+      roomY = cy - sz.h/2;
+      hallExitCx = roomX + sz.w;
+      hallExitCy = cy;
+    } else if(d===1){ // North (up = smaller y)
+      // Hall goes north
+      hallSeg = {type:'hall', x:cx-hallW/2, y:cy-hl, w:hallW, h:hl, id:'h'+(ri2+1)};
+      roomX = cx - sz.w/2;
+      roomY = cy - hl - sz.h;
+      hallExitCx = cx;
+      hallExitCy = roomY;
+    } else { // South (down = larger y)
+      hallSeg = {type:'hall', x:cx-hallW/2, y:cy, w:hallW, h:hl, id:'h'+(ri2+1)};
+      roomX = cx - sz.w/2;
+      roomY = cy + hl;
+      hallExitCx = cx;
+      hallExitCy = roomY + sz.h;
+    }
+
+    // Room center
+    var roomCx = roomX + sz.w/2;
+    var roomCy = roomY + sz.h/2;
+
+    SEGS.push(hallSeg);
+    SEGS.push({type:'clear', x:roomX, y:roomY, w:sz.w, h:sz.h, id:ids[ri2],
+      cx:roomCx, cy:roomCy});
+
+    // Next connection point
+    if(d===0){
+      cx = roomX + sz.w; cy = roomCy;
+    } else if(d===1){
+      cx = roomCx; cy = roomY;
+    } else {
+      cx = roomCx; cy = roomY + sz.h;
+    }
+  }
+
+  // Final hall + boss arena
+  var lastSeg = SEGS[SEGS.length-1];
+  var arenaX = cx + 600;
+  var arenaY = cy - 800;
+  SEGS.push({type:'hall', x:cx, y:cy-hallW/2, w:600, h:hallW, id:'h_final'});
+  SEGS.push({type:'arena', x:arenaX, y:arenaY, w:1600, h:1600, id:'arena'});
+  BA = {x: arenaX+800, y: arenaY+800, r:500};
+
+  // Compute world bounds
+  var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(var si=0;si<SEGS.length;si++){
+    var sg=SEGS[si];
+    minX=Math.min(minX,sg.x); minY=Math.min(minY,sg.y);
+    maxX=Math.max(maxX,sg.x+sg.w); maxY=Math.max(maxY,sg.y+sg.h);
+  }
+  // Pad
+  minX-=200; minY-=200; maxX+=200; maxY+=200;
+  WW=maxX; WH=maxY;
+
+  // Player start
+  var firstRoom = SEGS[1]; // c1
+  P.x = firstRoom.x + 100;
+  P.y = firstRoom.y + firstRoom.h/2;
+}
+
+function isInSegment(x, y) {
+  for(var s=0;s<SEGS.length;s++){
+    var seg=SEGS[s];
+    if(x>=seg.x && x<=seg.x+seg.w && y>=seg.y && y<=seg.y+seg.h) return true;
+  }
+  return false;
+}
+
+function buildWorld(){
+  trees=[]; bushes=[]; rocks=[]; roomTrees=[];
+  var i, s, x, y, seg;
+
+  // Dense outer forest — fill all non-playable space with trees
+  // Also exclude halls so paths stay clear
+  for(i=0;i<5000;i++){
+    x=rng(0,WW); y=rng(0,WH);
+    var seg2=isInSegment(x,y) ? getSegmentAt(x,y) : null;
+    if(!seg2){ // outside all segments — place tree
+      trees.push({x:x,y:y,r:rng(12,34),dk:Math.random()>.4});
+    }
+    // don't place inside halls or rooms
+  }
+
+  // Per-room: bushes along edges + obstacle trees inside + rocks
+  for(s=0;s<SEGS.length;s++){
+    seg=SEGS[s];
+    if(seg.type==='hall') continue;
+
+    var sw=seg.w, sh=seg.h, sx=seg.x, sy=seg.y;
+
+    // Edge bushes (spawn points for enemies)
+    var numBushes = Math.floor((sw+sh)/80);
+    for(i=0;i<numBushes;i++){
+      // Place along edges inside the room
+      var side=ri(0,3);
+      var bx,by;
+      if(side===0) { bx=rng(sx+30,sx+sw-30); by=rng(sy+30,sy+80); }
+      else if(side===1) { bx=rng(sx+30,sx+sw-30); by=rng(sy+sh-80,sy+sh-30); }
+      else if(side===2) { bx=rng(sx+30,sx+80); by=rng(sy+30,sy+sh-30); }
+      else { bx=rng(sx+sw-80,sx+sw-30); by=rng(sy+30,sy+sh-30); }
+      bushes.push({x:bx,y:by,r:rng(18,32),segId:seg.id});
+    }
+
+    // Scatter bushes throughout room interior
+    for(i=0;i<12;i++){
+      bx=rng(sx+60,sx+sw-60); by=rng(sy+60,sy+sh-60);
+      bushes.push({x:bx,y:by,r:rng(14,24),segId:seg.id});
+    }
+
+    // Obstacle trees INSIDE the room (player collides)
+    // Inset by 180px to keep entrances clear
+    var numRoomTrees = ri(8, 16);
+    for(i=0;i<numRoomTrees;i++){
+      var attempts=0;
+      do{
+        x=rng(sx+180,sx+sw-180);
+        y=rng(sy+180,sy+sh-180);
+        attempts++;
+      } while(attempts<20);
+      var tr=rng(20,38);
+      roomTrees.push({x:x,y:y,r:tr,dk:Math.random()>.4,collide:true});
+    }
+
+    // Rocks along edges
+    for(i=0;i<8;i++){
+      var edgeX=rng(sx+20,sx+sw-20);
+      var edgeY=rng(sy+20,sy+sh-20);
+      var ed=Math.min(edgeX-sx,sx+sw-edgeX,edgeY-sy,sy+sh-edgeY);
+      if(ed<100) rocks.push({x:edgeX,y:edgeY,r:rng(7,14)});
+    }
+  }
+}
+
+function mkEnemyHidden(type, segId){
+  var seg=null;
+  for(var s=0;s<SEGS.length;s++){ if(SEGS[s].id===segId){ seg=SEGS[s]; break; } }
+  if(!seg) return null;
+  // Place near a bush in this room if possible
+  var roomBushes=bushes.filter(function(b){ return b.segId===segId; });
+  var x,y;
+  if(roomBushes.length>0){
+    var b=roomBushes[ri(0,roomBushes.length-1)];
+    x=b.x+rng(-20,20); y=b.y+rng(-20,20);
+    // Clamp inside segment
+    x=Math.max(seg.x+30,Math.min(seg.x+seg.w-30,x));
+    y=Math.max(seg.y+30,Math.min(seg.y+seg.h-30,y));
+  } else {
+    x=rng(seg.x+100,seg.x+seg.w-100);
+    y=rng(seg.y+100,seg.y+seg.h-100);
+  }
+  var e=mkEnemy(type,x,y);
+  e.hidden=true; e.sleeping=true; e.wakeClearing=segId;
+  return e;
+}
+
+// ── VISION / STEALTH CONSTANTS ─────────
+// 1 "unit" = 60px (approximate tile size)
+var ENEMY_VISION_RANGE = 7 * 60;   // 420px — enemies spot Mandy at this distance
+var MANDY_STEALTH_RANGE = 3 * 60;  // 180px — Mandy's stealth: enemies only see her under this
+
+function spawnRoom(id, depth){
+  // depth 1-6: scales enemy count and type weights
+  // Pool: wolf=easy, goblin=medium, bear=hard
+  // As depth grows: more enemies, more bears and goblins
+  var count = 3 + depth + ri(0, 2);  // depth1=4-5, depth6=9-11
+
+  var pool;
+  if(depth <= 1)      pool = ['wolf','wolf','wolf','goblin'];
+  else if(depth <= 2) pool = ['wolf','wolf','goblin','goblin','bear'];
+  else if(depth <= 3) pool = ['wolf','goblin','goblin','bear','bear'];
+  else if(depth <= 4) pool = ['wolf','goblin','bear','bear','bear'];
+  else                pool = ['goblin','goblin','bear','bear','bear','wolf'];
+
+  for(var i=0;i<count;i++){
+    var type = pool[ri(0,pool.length-1)];
+    enemies.push(mkEnemyHidden(type, id));
+  }
+}
+
+function spawnAll(){
+  enemies=[]; projs=[]; parts=[]; nums=[]; waves=[]; scars=[];
+  kills=0; sessExp=0; cpSaved=false;
+  lockedClearing=null; clearingCleared={};
+
+  // c1 — depth 1 (easiest)
+  spawnRoom('c1', 1);
+
+  // c2 — depth 2
+  spawnRoom('c2', 2);
+
+  // c3 — ALPHA WOLF always flanked by 2 wolves + random scaled extras
+  enemies.push(mkEnemyHidden('alphawolf','c3'));
+  enemies.push(mkEnemyHidden('wolf',     'c3'));
+  enemies.push(mkEnemyHidden('wolf',     'c3'));
+  spawnRoom('c3', 3);
+
+  // c4 — depth 4
+  spawnRoom('c4', 4);
+
+  // c5 — depth 5
+  spawnRoom('c5', 5);
+
+  // c6 — depth 6 (hardest before troll)
+  spawnRoom('c6', 6);
+
+  // Boss arena — TROLL (always)
+  var troll = mkEnemy('troll', BA.x, BA.y);
+  troll.sleeping = true;
+  enemies.push(troll);
+}
+
+// ── PERSISTENT ─────────────────────────
+var save = { totalExp:0, dmgBonus:0, hpBonus:0, spdMult:1, runs:0 };
+
+function sanitizeSave(s){
+  // Migrate old runs that had dmgMult instead of dmgBonus
+  if(s.dmgMult && !s.dmgBonus) s.dmgBonus = 0;
+  if(typeof s.dmgBonus !== 'number' || isNaN(s.dmgBonus)) s.dmgBonus = 0;
+  if(typeof s.hpBonus  !== 'number' || isNaN(s.hpBonus))  s.hpBonus  = 0;
+  if(typeof s.spdMult  !== 'number' || isNaN(s.spdMult)|| s.spdMult<=0) s.spdMult = 1;
+  if(typeof s.totalExp !== 'number' || isNaN(s.totalExp)) s.totalExp = 0;
+  if(typeof s.runs     !== 'number' || isNaN(s.runs))     s.runs     = 0;
+  return s;
+}
+var COSTS = { dmg:50, hp:40, spd:35 };
+
+// ── PLAYER ─────────────────────────────
+var P = {
+  x:0,y:0,hp:0,maxHp:0,spd:0,dmg:0,
+  atkRange:0,atkCd:0,atkCdMax:0,atkAnim:0,
+  dodgeCd:0,dodging:false,dodgeT:0,dodgeDx:0,dodgeDy:0,
+  iframes:0,facing:1,animF:0,animT:0,
+  exp:0,expMax:100,level:1,
+  alive:true,trail:[],
+  // special power — invisibility
+  invisible:false,invisTimer:0,invisCd:0,
+  invisDuration:420,  // 7s × 60fps
+  invisCdMax:1200,    // 20s × 60fps
+  // displayed base stats for this run
+  baseHp:0,baseDmg:0,baseSpd:0,baseRange:0,baseReload:0
+};
+
+function resetPlayer(){
+  // ── Randomize Mandy's base stats each run (GDD ranges) ──
+  P.baseHp    = ri(100, 130);
+  P.baseDmg   = ri(60,  70);
+  P.baseSpd   = rng(2.0, 2.2);
+  P.baseRange = ri(120, 180);
+  P.baseReload= ri(180, 210);   // original: 3–3.5s cooldown
+
+  // Guard against undefined/NaN from old saved runs
+  if(!save.dmgBonus || isNaN(save.dmgBonus)) save.dmgBonus = 0;
+  if(!save.hpBonus  || isNaN(save.hpBonus))  save.hpBonus  = 0;
+  if(!save.spdMult  || isNaN(save.spdMult))  save.spdMult  = 1;
+
+  P.maxHp   = P.baseHp  + save.hpBonus;
+  P.hp      = P.maxHp;
+  P.spd     = P.baseSpd * save.spdMult;
+  P.dmg     = P.baseDmg + save.dmgBonus;
+  P.atkRange= P.baseRange;
+  P.atkCdMax= P.baseReload;
+
+  // Starting position set by generateLabyrinth
+  // P.x and P.y are set there; just make sure they're valid
+  if(!P.x) P.x=300;
+  if(!P.y) P.y=WH/2;
+  P.atkCd=0; P.atkAnim=0; P.dodgeCd=0;
+  P.dodging=false; P.iframes=0;
+  P.exp=0; P.expMax=100; P.level=1;
+  P.alive=true; P.trail=[]; P.facing=1;
+  P.invisible=false; P.invisTimer=0; P.invisCd=0;
+}
+
+// ── ENEMIES ────────────────────────────
+// Stats match GDD exactly. reload in frames (×60 = seconds). range in px (×60 = tiles).
+var ET = {
+  wolf:     {col:'#8a7a60',sz:13, hp:[135,170], dmg:[5,15],  spd:[1.4,1.7], reload:[120,180], range:[30,60],  exp:[2,4],   name:'Lobo'},
+  bear:     {col:'#7a5a38',sz:19, hp:[230,255], dmg:[30,45], spd:[1.1,1.3], reload:[90,150],  range:[30,60],  exp:[4,5],   name:'Oso'},
+  goblin:   {col:'#507038',sz:12, hp:[160,195], dmg:[10,30], spd:[1.5,1.9], reload:[180,198], range:[180,240],exp:[2.5,4], name:'Duende', ranged:true},
+  alphawolf:{col:'#c0a040',sz:20, hp:[220,250], dmg:[20,35], spd:[1.6,2.0], reload:[300,360], range:[30,60],  exp:[3,4.5], name:'Lobo Alfa'},
+  troll:    {col:'#6b8050',sz:40, hp:[300,350], dmg:[50,60], dmgHeavy:[60,70], spd:[0,0],     reload:[480,600], range:[300,420], exp:[6,8], name:'TROLL', boss:true, final:true}
+};
+var enemies=[], projs=[], parts=[], nums=[], waves=[], scars=[];
+var kills=0, sessExp=0, cpSaved=false;
+// ── CLEARING LOCK ──
+var lockedClearing = null;   // id of the clearing currently locked
+var clearingCleared = {};    // which clearings have been fully cleared
+function getSegmentAt(x, y){
+  for(var s=0;s<SEGS.length;s++){
+    var seg=SEGS[s];
+    if(x>=seg.x && x<=seg.x+seg.w && y>=seg.y && y<=seg.y+seg.h) return seg;
+  }
+  return null;
+}
+
+function mkEnemy(type,x,y){
+  var t=ET[type], hp=ri(t.hp[0],t.hp[1]);
+  var homeSeg = getSegmentAt(x, y);
+  var zone;
+  if(homeSeg){
+    // Zone is strictly inside the room — inset by 30px so enemies
+    // can never reach the hall entrance (which is at the room edge)
+    zone = {
+      x1: homeSeg.x + 30,
+      x2: homeSeg.x + homeSeg.w - 30,
+      y1: homeSeg.y + 30,
+      y2: homeSeg.y + homeSeg.h - 30,
+      segId: homeSeg.id
+    };
+  } else {
+    zone = { x1:18, x2:WW-18, y1:18, y2:WH-18, segId:'?' };
+  }
+  return {
+    type:type, x:x, y:y, col:t.col, sz:t.sz,
+    hp:hp, maxHp:hp,
+    dmg:ri(t.dmg[0],t.dmg[1]),
+    dmgHeavy: t.dmgHeavy ? ri(t.dmgHeavy[0],t.dmgHeavy[1]) : 0,
+    spd:rng(t.spd[0],t.spd[1]),
+    reload:rng(t.reload[0],t.reload[1]),
+    range:rng(t.range[0],t.range[1]),
+    exp:ri(t.exp[0],t.exp[1]),
+    atkT:rng(60,t.reload[1]),
+    atkCount:0,  // cycles through attacks for troll
+    alert:false, idleDx:0, idleDy:0, idleT:0,
+    flash:0, atkAnim:0, alive:true, hidden:false,
+    boss:!!(t.boss), final:!!(t.final), ranged:!!(t.ranged),
+    sleeping:false, retT:0, name:t.name,
+    zone: zone,
+    wakeClearing: null,
+    kbVx:0, kbVy:0  // knockback velocity
+  };
+}
+
+// ── CAMERA ─────────────────────────────
+var cam={x:0,y:0};
+function moveCam(){
+  // Target: player perfectly centered on screen
+  var targetX = P.x - W/2;
+  var targetY = P.y - H/2;
+  cam.x += (targetX - cam.x) * 0.12;
+  cam.y += (targetY - cam.y) * 0.12;
+  // Allow camera to go slightly outside world so player is always centered
+  cam.x = Math.max(-W/2, Math.min(WW - W/2, cam.x));
+  cam.y = Math.max(-H/2, Math.min(WH - H/2, cam.y));
+}
+
+// ── HELPERS ────────────────────────────
+function spark(x,y,col,n){
+  n=n||8;
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2, s=rng(2,6);
+    parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rng(12,24),max:24,col:col,sz:rng(2,4)});
+  }
+}
+function addNum(wx,wy,txt,col){
+  nums.push({wx:wx,wy:wy,txt:txt,col:col,life:50,max:50});
+}
+
+// ── COMBAT ─────────────────────────────
+var CONE_HALF = Math.PI * 0.25; // 1/4 circle = 90° total (45° each side)
+
+function doAttack(){
+  // Mouse in world coordinates
+  var mx = mouse.wx + cam.x;
+  var my = mouse.wy + cam.y;
+  var angle = Math.atan2(my - P.y, mx - P.x);
+
+  // Update facing based on attack direction
+  if(mx > P.x) P.facing = 1; else P.facing = -1;
+
+  // Mind wave rings — concentric arcs expanding outward from head
+  for(var i=0;i<14;i++){
+    var a = angle + rng(-CONE_HALF, CONE_HALF);
+    var dist2 = rng(18, P.atkRange);
+    parts.push({
+      x: P.x + Math.cos(a)*dist2*0.5,
+      y: P.y + Math.sin(a)*dist2*0.5,
+      vx: Math.cos(a)*rng(4,8), vy: Math.sin(a)*rng(4,8),
+      life: rng(8,18), max:18, col:'#80e8ff', sz:rng(1,3)
+    });
+  }
+  // Expanding wave rings — 3 rings at different speeds
+  for(var w=0;w<3;w++){
+    waves.push({
+      x:P.x, y:P.y,
+      angle:angle, half:CONE_HALF,
+      r: P.atkRange*(0.25 + w*0.25), // start at different radii
+      maxR: P.atkRange,
+      spd: 8 + w*4,
+      life: 18 - w*3, max: 18 - w*3,
+      col:'rgba(160,230,255,'+(0.7 - w*0.2)+')'
+    });
+  }
+  // Arc visual — mind wave sweep
+  for(var j=0;j<20;j++){
+    var aa = angle - CONE_HALF + (j/19)*CONE_HALF*2;
+    var dd = P.atkRange * rng(0.7,1.0);
+    parts.push({
+      x: P.x + Math.cos(aa)*dd, y: P.y + Math.sin(aa)*dd,
+      vx: Math.cos(aa)*1.5, vy: Math.sin(aa)*1.5,
+      life: rng(5,10), max:10, col:'#c0f0ff', sz:rng(2,4)
+    });
+  }
+
+  // Hit enemies inside cone — hidden enemies can be hit and will reveal
+  for(var k=0;k<enemies.length;k++){
+    var e = enemies[k];
+    if(!e.alive || e.sleeping) continue;
+    var d = Math.hypot(e.x-P.x, e.y-P.y);
+    if(d > P.atkRange) continue;
+    // Check angle — is enemy inside the cone?
+    var eAngle = Math.atan2(e.y-P.y, e.x-P.x);
+    var diff = Math.abs(angleDiff(eAngle, angle));
+    if(diff > CONE_HALF) continue;
+    // Hit! Reveal if hidden
+    if(e.hidden){
+      e.hidden = false;
+      e.alert = true;
+      spark(e.x, e.y, '#3a5020', 10);
+    }
+    var dmg = Math.floor(P.dmg * rng(.85,1.15));
+    e.hp -= dmg; e.flash=10; e.alert=true;
+    addNum(e.x+rng(-12,12), e.y-e.sz, dmg, '#f0e060');
+    spark(e.x, e.y, '#c04040', 6);
+    // Knockback — apply velocity, enemy slides back smoothly
+    var kbAngle = Math.atan2(e.y-P.y, e.x-P.x);
+    e.kbVx = Math.cos(kbAngle) * 12;
+    e.kbVy = Math.sin(kbAngle) * 12;
+    // Break invisibility on hit
+    if(P.invisible){
+      P.invisible=false;
+      P.invisCd=P.invisCdMax;
+      addNum(P.x, P.y-40, 'VISIBLE', '#c8a020');
+      for(var bv=0;bv<3;bv++){
+        waves.push({x:P.x,y:P.y,angle:0,half:Math.PI,r:bv*14,maxR:80,spd:7,life:16-bv*3,max:16-bv*3,col:'rgba(220,180,40,0.8)',full:true});
+      }
+      spark(P.x,P.y,'#d4a020',14);
+    }
+    if(e.hp<=0) killEnemy(e);
+  }
+}
+
+function angleDiff(a, b){
+  var d = a - b;
+  while(d > Math.PI)  d -= Math.PI*2;
+  while(d < -Math.PI) d += Math.PI*2;
+  return d;
+}
+
+function killEnemy(e){
+  e.alive=false;
+  kills++; sessExp+=e.exp; save.totalExp+=e.exp; P.exp+=e.exp;
+  spark(e.x,e.y,e.col,18);
+  addNum(e.x,e.y-e.sz-10,'+'+e.exp+' EXP','#d4a020');
+  while(P.exp>=P.expMax){
+    P.exp-=P.expMax; P.level++;
+    P.expMax=Math.floor(P.expMax*1.4);
+    P.maxHp=Math.floor(P.maxHp*1.08);
+    P.hp=Math.min(P.hp+15,P.maxHp);
+    P.dmg=Math.floor(P.dmg*1.07);
+    addNum(P.x,P.y-50,'NIVEL '+P.level,'#7ab648');
+  }
+  if(e.final) setTimeout(showVictory,1400);
+}
+
+function hurtPlayer(dmg){
+  if(P.iframes>0||P.dodging) return;
+  P.hp=Math.max(0,P.hp-dmg);
+  P.iframes=42;
+  addNum(P.x+rng(-12,12),P.y-28,dmg,'#ff4444');
+  spark(P.x,P.y,'#ff3030',8);
+  if(P.hp<=0){ P.alive=false; setTimeout(showDeath,1100); }
+}
+
+// ── UPDATE ─────────────────────────────
+var tick=0;
+var running=false;
+
+function update(){
+  if(!P.alive) return;
+  tick++;
+
+  // player move
+  var dx=0,dy=0;
+  if(keys['KeyW']||keys['ArrowUp'])    dy-=1;
+  if(keys['KeyS']||keys['ArrowDown'])  dy+=1;
+  if(keys['KeyA']||keys['ArrowLeft']){ dx-=1; P.facing=-1; }
+  if(keys['KeyD']||keys['ArrowRight']){ dx+=1; P.facing=1; }
+  var len=Math.hypot(dx,dy)||1;
+  if(dx||dy){ dx/=len; dy/=len; }
+
+  var prevPx=P.x, prevPy=P.y;
+  P.x+=dx*P.spd; P.y+=dy*P.spd;
+
+  P.x=Math.max(18,Math.min(WW-18,P.x));
+  P.y=Math.max(18,Math.min(WH-18,P.y));
+
+  // ── Clearing lock ──────────────────────
+  var curSeg = getSegmentAt(P.x, P.y);
+
+  // Lock when entering a new clearing that hasn't been cleared yet
+  if(curSeg && (curSeg.type==='clear' || curSeg.type==='arena')){
+    if(!clearingCleared[curSeg.id]){
+      lockedClearing = curSeg.id;
+    }
+  }
+
+  // Check if ALL enemies assigned to this clearing are dead
+  if(lockedClearing){
+    var roomEnemies = enemies.filter(function(e){
+      return e.zone && e.zone.segId === lockedClearing;
+    });
+    var allDead = roomEnemies.length > 0 && roomEnemies.every(function(e){ return !e.alive; });
+    if(allDead){
+      clearingCleared[lockedClearing] = true;
+      lockedClearing = null;
+      addNum(P.x, P.y - 60, '¡ÁREA LIBRE!', '#7ab648');
+    }
+  }
+
+  // Block exit: if locked, any step that leaves the locked room is reverted
+  // This includes stepping into a hall or outside the segment entirely
+  if(lockedClearing){
+    var newSeg = getSegmentAt(P.x, P.y);
+    var leavingRoom = !newSeg || newSeg.id !== lockedClearing;
+    if(leavingRoom){ P.x = prevPx; P.y = prevPy; }
+  }
+
+  // General segment walls
+  if(!isInSegment(P.x, P.y)){ P.x = prevPx; P.y = prevPy; }
+
+  // Room obstacle tree collision
+  for(var ti=0;ti<roomTrees.length;ti++){
+    var rt=roomTrees[ti];
+    var treeCol = rt.r * 0.85 + 16;
+    var td=Math.hypot(P.x-rt.x,P.y-rt.y);
+    if(td < treeCol){
+      var ta=Math.atan2(P.y-rt.y,P.x-rt.x);
+      P.x=rt.x+Math.cos(ta)*(treeCol+1);
+      P.y=rt.y+Math.sin(ta)*(treeCol+1);
+    }
+  }
+  // Outer trees inside room segments also collide (not halls)
+  for(var ti2=0;ti2<trees.length;ti2++){
+    var ot=trees[ti2];
+    var otSeg=getSegmentAt(ot.x,ot.y);
+    if(!otSeg || otSeg.type==='hall') continue; // skip trees outside or in halls
+    var otCol = ot.r * 0.85 + 14;
+    var otd=Math.hypot(P.x-ot.x,P.y-ot.y);
+    if(otd < otCol){
+      var ota=Math.atan2(P.y-ot.y,P.x-ot.x);
+      P.x=ot.x+Math.cos(ota)*(otCol+1);
+      P.y=ot.y+Math.sin(ota)*(otCol+1);
+    }
+  }
+
+  if(P.iframes>0) P.iframes--;
+  if(P.atkCd>0)   P.atkCd--;
+  if(P.atkAnim>0) P.atkAnim--;
+
+  // ── Special power: invisibility (E key) ──
+  if(P.invisCd>0) P.invisCd--;
+  if(P.invisible){
+    P.invisTimer--;
+    if(P.invisTimer<=0){
+      P.invisible=false;
+      P.invisCd=P.invisCdMax;
+      addNum(P.x, P.y-40, 'VISIBLE', '#c8a020');
+      // Reappear — warm golden rings expanding outward
+      for(var rv=0;rv<3;rv++){
+        waves.push({x:P.x,y:P.y,angle:0,half:Math.PI,r:rv*18,maxR:90,spd:7,life:18-rv*3,max:18-rv*3,col:'rgba(220,180,40,0.8)',full:true});
+      }
+      spark(P.x,P.y,'#d4a020',16);
+    }
+  }
+  if(mouse.rightJustDown && !P.invisible && P.invisCd<=0){
+    P.invisible=true;
+    P.invisTimer=P.invisDuration;
+    addNum(P.x, P.y-40, 'INVISIBLE', '#a0f0ff');
+    // Vanish — cyan rings collapsing inward (expanding then fading fast)
+    for(var iv=0;iv<3;iv++){
+      waves.push({x:P.x,y:P.y,angle:0,half:Math.PI,r:iv*14,maxR:70,spd:9,life:12-iv*2,max:12-iv*2,col:'rgba(80,220,255,0.9)',full:true});
+    }
+    spark(P.x,P.y,'#40c8e0',20);
+    spark(P.x,P.y,'#ffffff',10);
+  }
+  mouse.rightJustDown=false;
+
+  if(mouse.justDown && P.atkCd<=0){
+    doAttack(); P.atkCd=P.atkCdMax; P.atkAnim=12;
+  }
+  mouse.justDown=false;
+
+  P.animT++;
+  if(P.animT>7){ P.animF=(P.animF+1)%4; P.animT=0; }
+
+  // enemies
+  for(var i=0;i<enemies.length;i++){
+    var e=enemies[i];
+    if(!e.alive) continue;
+    if(e.flash>0) e.flash--;
+    if(e.atkAnim>0) e.atkAnim--;
+
+    if(e.sleeping){
+      // Troll wakes on proximity
+      if(e.final){
+        if(Math.hypot(P.x-e.x,P.y-e.y)<500){
+          e.sleeping=false; e.hidden=false;
+          addNum(e.x,e.y-e.sz-20,'TROLL!','#c03030');
+          document.getElementById('bossbar').style.display='flex';
+          document.getElementById('bossname').textContent='— TROLL —';
+        }
+        continue;
+      }
+      // Normal enemies — reveal from bush when player enters clearing
+      if(e.wakeClearing){
+        var curSeg2 = getSegmentAt(P.x, P.y);
+        if(curSeg2 && curSeg2.id === e.wakeClearing){
+          // Player is in this clearing — enemy is now "awake" but hidden in bush
+          // It will only reveal itself when it spots Mandy (vision check below)
+          e.sleeping = false;
+          // Don't set alert yet — wait for vision check
+        }
+      }
+      continue;
+    }
+
+    var dist = Math.hypot(P.x-e.x, P.y-e.y);
+
+    // Invisible — enemies lose detection but keep patrolling (don't freeze)
+    if(P.invisible){ e.alert=false; }
+    else {
+      // Detect at 3 tiles. Once spotted, chase FOREVER
+      if(dist < MANDY_STEALTH_RANGE){
+        if(!e.alert){
+          e.alert = true;
+          spark(e.x, e.y, '#3a5020', 14);
+          addNum(e.x, e.y-e.sz-10, '!', '#ffcc00');
+        }
+        e.hidden = false;
+      } else if(dist < ENEMY_VISION_RANGE){
+        e.hidden = false;
+      }
+    }
+
+    if(!e.alert){
+      // Hidden in bush — don't move at all
+      if(e.hidden) continue;
+      // Awake but hasn't spotted player — fast random patrol
+      e.idleT++;
+      if(e.idleT>45){  // change direction every ~0.75s
+        var ia = Math.random()*Math.PI*2;
+        e.idleDx = Math.cos(ia)*e.spd*0.6;
+        e.idleDy = Math.sin(ia)*e.spd*0.6;
+        e.idleT = 0;
+      }
+      e.x+=e.idleDx; e.y+=e.idleDy;
+      e.x=Math.max(e.zone.x1,Math.min(e.zone.x2,e.x));
+      e.y=Math.max(e.zone.y1,Math.min(e.zone.y2,e.y));
+      continue;
+    }
+
+    // movement
+    var a;
+    if(e.type==='troll'){
+      // Troll never moves
+    } else if(e.ranged){
+      if(dist<e.range*.65){ a=Math.atan2(e.y-P.y,e.x-P.x); e.x+=Math.cos(a)*e.spd; e.y+=Math.sin(a)*e.spd; }
+      else if(dist>e.range){ a=Math.atan2(P.y-e.y,P.x-e.x); e.x+=Math.cos(a)*e.spd; e.y+=Math.sin(a)*e.spd; }
+    } else if(e.type==='alphawolf'){
+      if(e.retT>0){ e.retT--; a=Math.atan2(e.y-P.y,e.x-P.x); e.x+=Math.cos(a)*e.spd*1.5; e.y+=Math.sin(a)*e.spd*1.5; }
+      else { a=Math.atan2(P.y-e.y,P.x-e.x); e.x+=Math.cos(a)*e.spd; e.y+=Math.sin(a)*e.spd; }
+    } else {
+      a=Math.atan2(P.y-e.y,P.x-e.x); e.x+=Math.cos(a)*e.spd; e.y+=Math.sin(a)*e.spd;
+    }
+    // (tree avoidance removed)
+    // Apply knockback velocity (decays each frame)
+    if(e.kbVx || e.kbVy){
+      e.x += e.kbVx; e.y += e.kbVy;
+      e.kbVx *= 0.88; e.kbVy *= 0.88;
+      if(Math.abs(e.kbVx)<0.1) e.kbVx=0;
+      if(Math.abs(e.kbVy)<0.1) e.kbVy=0;
+      e.x = Math.max(e.zone.x1, Math.min(e.zone.x2, e.x));
+      e.y = Math.max(e.zone.y1, Math.min(e.zone.y2, e.y));
+    }
+
+    // Clamp to home zone — enemies strictly inside their room, never in halls
+    e.x = Math.max(e.zone.x1, Math.min(e.zone.x2, e.x));
+    e.y = Math.max(e.zone.y1, Math.min(e.zone.y2, e.y));
+
+    // Enemy collision with room trees
+    for(var eti=0;eti<roomTrees.length;eti++){
+      var ert=roomTrees[eti];
+      var etCol=ert.r*0.85+e.sz*0.5;
+      var etd=Math.hypot(e.x-ert.x,e.y-ert.y);
+      if(etd<etCol){
+        var eta=Math.atan2(e.y-ert.y,e.x-ert.x);
+        e.x=ert.x+Math.cos(eta)*(etCol+1);
+        e.y=ert.y+Math.sin(eta)*(etCol+1);
+        // Re-clamp after push
+        e.x=Math.max(e.zone.x1,Math.min(e.zone.x2,e.x));
+        e.y=Math.max(e.zone.y1,Math.min(e.zone.y2,e.y));
+      }
+    }
+
+    // attack
+    e.atkT--;
+    if(e.atkT<=0 && dist<=e.range){
+      e.atkT=e.reload; e.atkAnim=20;
+      if(e.ranged){
+        var pa=Math.atan2(P.y-e.y,P.x-e.x);
+        projs.push({x:e.x,y:e.y,vx:Math.cos(pa)*4.2,vy:Math.sin(pa)*4.2,dmg:e.dmg,life:90,col:'#70b040'});
+      } else if(e.final){
+        // Troll cycles 3 attacks: 0=slam, 1=stomp, 2=tree throw
+        e.atkCount = (e.atkCount||0) + 1;
+        if(e.atkCount % 3 === 2){
+          // Attack 3: tree throw — launches heavy projectile
+          var pa2=Math.atan2(P.y-e.y,P.x-e.x);
+          projs.push({x:e.x,y:e.y,vx:Math.cos(pa2)*3.5,vy:Math.sin(pa2)*3.5,
+            dmg:e.dmgHeavy||e.dmg, life:120, col:'#5a3a10', sz:10});
+          addNum(e.x, e.y-e.sz-20, '¡LANZA ÁRBOL!', '#c05020');
+        } else {
+          // Attack 1 & 2: slam / stomp — direct hit
+          hurtPlayer(e.dmg);
+          addNum(e.x, e.y-e.sz-20, e.atkCount%3===0?'¡APLASTA!':'¡PISOTEA!', '#c03030');
+        }
+      } else {
+        hurtPlayer(e.dmg);
+        if(e.type==='wolf' || e.type==='alphawolf'){
+          // 3 claw scar marks on Mandy
+          var scrAngle = Math.atan2(P.y-e.y, P.x-e.x);
+          for(var sc=0;sc<3;sc++){
+            var off = (sc-1)*8;
+            scars.push({
+              x1: P.x + Math.cos(scrAngle+Math.PI/2)*off - Math.cos(scrAngle)*12,
+              y1: P.y + Math.sin(scrAngle+Math.PI/2)*off - Math.sin(scrAngle)*12,
+              x2: P.x + Math.cos(scrAngle+Math.PI/2)*off + Math.cos(scrAngle)*12,
+              y2: P.y + Math.sin(scrAngle+Math.PI/2)*off + Math.sin(scrAngle)*12,
+              life:40, max:40
+            });
+          }
+        } else if(e.type==='bear'){
+          // Bear slam — heavy shockwave ring
+          waves.push({x:P.x,y:P.y,angle:0,half:Math.PI,r:0,maxR:60,spd:6,life:14,max:14,col:'rgba(255,120,40,0.8)',full:true});
+        }
+        if(e.type==='alphawolf') e.retT=42;
+      }
+    }
+  }
+
+  // projectiles
+  for(var pi=projs.length-1;pi>=0;pi--){
+    var p=projs[pi];
+    p.x+=p.vx; p.y+=p.vy; p.life--;
+    if(p.life<=0){ projs.splice(pi,1); continue; }
+    // Projectile hits full tree — cuts it, blocked
+    var hitTree=false;
+    for(var pti=0;pti<roomTrees.length;pti++){
+      var prt=roomTrees[pti];
+      if(!prt.cut && Math.hypot(p.x-prt.x,p.y-prt.y) < prt.r*0.85){
+        prt.cut = true; // tree is now a stump — collision stays, projectiles pass
+        spark(p.x,p.y,'#5a3010',8);
+        spark(p.x,p.y,'#3a5020',6);
+        addNum(prt.x,prt.y-prt.r,'¡TALADO!','#8a6030');
+        projs.splice(pi,1); hitTree=true; break;
+      }
+    }
+    if(hitTree) continue;
+    if(!P.invisible && Math.hypot(p.x-P.x,p.y-P.y)<16){
+      hurtPlayer(p.dmg);
+      // Spear impact — spike burst radiating from hit direction
+      var impAngle = Math.atan2(p.vy, p.vx);
+      for(var sp=0;sp<5;sp++){
+        var sOff = (sp-2)*18;
+        var sPerp = impAngle + Math.PI/2;
+        scars.push({
+          x1: P.x + Math.cos(sPerp)*sOff,
+          y1: P.y + Math.sin(sPerp)*sOff,
+          x2: P.x + Math.cos(sPerp)*sOff + Math.cos(impAngle)*(sp===2?18:10),
+          y2: P.y + Math.sin(sPerp)*sOff + Math.sin(impAngle)*(sp===2?18:10),
+          life:35, max:35, col:'#70b040'
+        });
+      }
+      // Shockwave ring at impact
+      waves.push({x:P.x,y:P.y,angle:impAngle,half:Math.PI*0.6,r:4,maxR:40,spd:5,life:12,max:12,col:'rgba(100,200,60,0.9)',full:false});
+      projs.splice(pi,1);
+    }
+  }
+
+  // particles
+  for(var ri2=parts.length-1;ri2>=0;ri2--){
+    var pt=parts[ri2]; pt.x+=pt.vx; pt.y+=pt.vy; pt.vx*=.91; pt.vy*=.91; pt.life--;
+    if(pt.life<=0) parts.splice(ri2,1);
+  }
+  for(var ni=nums.length-1;ni>=0;ni--){
+    nums[ni].life--;
+    if(nums[ni].life<=0) nums.splice(ni,1);
+  }
+  // Update waves
+  for(var wi=waves.length-1;wi>=0;wi--){
+    var wv=waves[wi]; wv.r+=wv.spd; wv.life--;
+    if(wv.life<=0) waves.splice(wi,1);
+  }
+  // Update scars
+  for(var sci=scars.length-1;sci>=0;sci--){
+    scars[sci].life--;
+    if(scars[sci].life<=0) scars.splice(sci,1);
+  }
+
+  moveCam();
+  updateHUD();
+}
+
+function updateHUD(){
+  document.getElementById('sessExpDisplay').textContent = Math.floor(sessExp)+' XP';
+  document.getElementById('lvl').textContent  = 'NIVEL '+P.level;
+  document.getElementById('kn').textContent   = kills;
+  document.getElementById('lockMsg').style.display = lockedClearing ? 'block' : 'none';
+  var bosses=enemies.filter(function(e){ return e.boss&&e.alive&&!e.sleeping; });
+  if(bosses.length){
+    var b=bosses[bosses.length-1];
+    document.getElementById('bossbar').style.display='flex';
+    document.getElementById('bossf').style.width=(b.hp/b.maxHp*100)+'%';
+  }
+}
+
+// ── RENDER ─────────────────────────────
+function render(){
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  // cam.x/y is the world coordinate of the top-left corner of the screen
+  ctx.translate(Math.round(-cam.x), Math.round(-cam.y));
+  drawGround();
+  drawDecor();
+  drawParts();
+  drawWaves();
+  drawScars();
+  drawProjs();
+  drawEnemies();
+  drawPlayer();
+  drawNums();
+  ctx.restore();
+}
+
+function drawGround(){
+  ctx.fillStyle='#0a1208'; ctx.fillRect(0,0,WW,WH);
+
+  for(var s=0;s<SEGS.length;s++){
+    var seg=SEGS[s];
+    var sx=seg.x, sy=seg.y, sw=seg.w, sh=seg.h;
+
+    if(seg.type==='arena'){
+      ctx.fillStyle='#121a0a'; ctx.fillRect(sx,sy,sw,sh);
+      var ag=ctx.createRadialGradient(BA.x,BA.y,0,BA.x,BA.y,BA.r);
+      ag.addColorStop(0,'rgba(60,20,10,.35)'); ag.addColorStop(1,'transparent');
+      ctx.fillStyle=ag; ctx.fillRect(sx,sy,sw,sh);
+    } else if(seg.type==='clear'){
+      ctx.fillStyle='#111c0e'; ctx.fillRect(sx,sy,sw,sh);
+      var cg2=ctx.createRadialGradient(sx+sw/2,sy+sh/2,0,sx+sw/2,sy+sh/2,sw*.6);
+      cg2.addColorStop(0,'rgba(30,50,18,.3)'); cg2.addColorStop(1,'transparent');
+      ctx.fillStyle=cg2; ctx.fillRect(sx,sy,sw,sh);
+    } else {
+      ctx.fillStyle='#0e1a0c'; ctx.fillRect(sx,sy,sw,sh);
+    }
+  }
+
+  ctx.fillStyle='rgba(28,48,18,.2)';
+  for(var gx=0;gx<WW;gx+=56){
+    for(var gy=0;gy<WH;gy+=56){
+      var jx=gx+((gx*7+gy*3)%32)-16;
+      var jy=gy+((gx*3+gy*11)%32)-16;
+      if(isInSegment(jx,jy)){
+        ctx.beginPath(); ctx.arc(jx,jy,1,0,Math.PI*2); ctx.fill();
+      }
+    }
+  }
+}
+
+function drawDecor(){
+  // Rocks
+  rocks.forEach(function(r){
+    ctx.fillStyle='#243018'; ctx.beginPath(); ctx.ellipse(r.x,r.y,r.r,r.r*.65,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#2e3c22'; ctx.beginPath(); ctx.ellipse(r.x-r.r*.2,r.y-r.r*.2,r.r*.55,r.r*.38,0,0,Math.PI*2); ctx.fill();
+  });
+  // Bushes (in rooms + edges)
+  bushes.forEach(function(b){
+    ctx.fillStyle='rgba(20,42,12,.72)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r*1.1,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(26,55,14,.78)';
+    ctx.beginPath(); ctx.arc(b.x-b.r*.3,b.y,b.r*.68,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x+b.r*.3,b.y-b.r*.2,b.r*.58,0,Math.PI*2); ctx.fill();
+  });
+  // Room obstacle trees — cut trees show only stump
+  roomTrees.forEach(function(t){
+    ctx.fillStyle='rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(t.x+t.r*.25,t.y+t.r*.45,t.r*.8,t.r*.3,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#1a0f04'; ctx.fillRect(t.x-3,t.y-2,6,t.r*.7);
+    if(!t.cut){
+      // Full tree with foliage
+      ctx.fillStyle=t.dk?'#162810':'#1e3408'; ctx.beginPath(); ctx.arc(t.x,t.y-t.r*.35,t.r,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=t.dk?'#122008':'#182c06'; ctx.beginPath(); ctx.arc(t.x+t.r*.2,t.y-t.r*.55,t.r*.72,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=t.dk?'#0c1806':'#141e04'; ctx.beginPath(); ctx.arc(t.x-t.r*.06,t.y-t.r*.8,t.r*.5,0,Math.PI*2); ctx.fill();
+    } else {
+      // Stump only — just the trunk base, no foliage
+      ctx.fillStyle='#3a2008'; ctx.beginPath(); ctx.ellipse(t.x,t.y,t.r*.35,t.r*.2,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#2a1605'; ctx.fillRect(t.x-t.r*.3,t.y-t.r*.15,t.r*.6,t.r*.25);
+    }
+  });
+  // Outer forest trees
+  trees.forEach(function(t){
+    var dk=t.dk;
+    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(t.x+t.r*.25,t.y+t.r*.45,t.r*.8,t.r*.3,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#1a0f04'; ctx.fillRect(t.x-3,t.y-2,6,t.r*.7);
+    ctx.fillStyle=dk?'#162810':'#1e3408'; ctx.beginPath(); ctx.arc(t.x,t.y-t.r*.35,t.r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=dk?'#122008':'#182c06'; ctx.beginPath(); ctx.arc(t.x+t.r*.2,t.y-t.r*.55,t.r*.72,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=dk?'#0c1806':'#141e04'; ctx.beginPath(); ctx.arc(t.x-t.r*.06,t.y-t.r*.8,t.r*.5,0,Math.PI*2); ctx.fill();
+  });
+}
+
+function drawWaves(){
+  waves.forEach(function(wv){
+    var alpha = wv.life/wv.max;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = wv.col;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if(wv.full){
+      // Full circle ring (bear slam)
+      ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI*2);
+    } else {
+      // Cone arc (mind wave)
+      ctx.moveTo(wv.x + Math.cos(wv.angle - wv.half)*wv.r,
+                 wv.y + Math.sin(wv.angle - wv.half)*wv.r);
+      ctx.arc(wv.x, wv.y, wv.r, wv.angle-wv.half, wv.angle+wv.half);
+    }
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawScars(){
+  scars.forEach(function(sc){
+    var alpha = sc.life/sc.max;
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.85;
+    ctx.strokeStyle = sc.col || '#ff2020';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sc.x1, sc.y1);
+    ctx.lineTo(sc.x2, sc.y2);
+    ctx.stroke();
+    ctx.restore();
+  });
+}
+
+function drawParts(){
+  parts.forEach(function(p){
+    ctx.globalAlpha=p.life/p.max;
+    ctx.fillStyle=p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.sz*(p.life/p.max),0,Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawProjs(){
+  projs.forEach(function(p){
+    var r = p.sz || 4.5;
+    ctx.shadowBlur=8; ctx.shadowColor=p.col;
+    ctx.fillStyle=p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
+  });
+}
+
+function drawNums(){
+  // Draw numbers in SCREEN space — convert world coords to screen coords
+  // Must be called inside ctx.save/restore block, so we temporarily undo the translate
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0); // reset to screen space
+  nums.forEach(function(n){
+    var alpha = n.life/n.max;
+    // Convert world -> screen
+    var sx = n.wx - cam.x;
+    var sy = n.wy - cam.y - (1-alpha)*50;
+    // Only draw if on screen
+    if(sx < -50 || sx > W+50 || sy < -50 || sy > H+50) return;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = n.col;
+    ctx.font = 'bold 16px Cinzel';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.txt, sx, sy);
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawEnemies(){
+  enemies.forEach(function(e){
+    if(!e.alive || e.sleeping) return;
+    // Hidden enemies — show NOTHING (not even shadow)
+    if(e.hidden) return;
+
+    var fl=e.flash>0;
+    var pulse=Math.sin(tick*.1)*.5+.5;
+    ctx.save(); ctx.translate(e.x,e.y);
+
+    // Shadow
+    ctx.fillStyle='rgba(0,0,0,.3)';
+    ctx.beginPath(); ctx.ellipse(0,e.sz*.55,e.sz*.75,e.sz*.25,0,0,Math.PI*2); ctx.fill();
+
+    if(e.type==='troll')          _troll(e,fl,pulse);
+    else if(e.type==='alphawolf') _alpha(e,fl,pulse);
+    else if(e.type==='wolf')      _wolf(e,fl);
+    else if(e.type==='bear')      _bear(e,fl);
+    else if(e.type==='goblin')    _goblin(e,fl);
+
+    // HP bar — only when visible and damaged
+    if(e.hp<e.maxHp){
+      var bw=e.sz*2.6,bh=4,by=-e.sz-10;
+      ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(-bw/2,by,bw,bh);
+      ctx.fillStyle=e.boss?'#c03030':'#40a040';
+      ctx.fillRect(-bw/2,by,bw*(e.hp/e.maxHp),bh);
+    }
+    ctx.restore();
+  });
+}
+
+function _wolf(e,fl){
+  ctx.fillStyle=fl?'#fff':e.col;
+  ctx.beginPath(); ctx.ellipse(0,0,e.sz,e.sz*.68,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#9a8a70';
+  ctx.beginPath(); ctx.arc(e.sz*.8,-e.sz*.28,e.sz*.52,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#7a6a50';
+  ctx.beginPath(); ctx.moveTo(e.sz*.68,-e.sz*.68); ctx.lineTo(e.sz*.52,-e.sz*.38); ctx.lineTo(e.sz*.98,-e.sz*.48); ctx.fill();
+  ctx.fillStyle='#ffaa00'; ctx.beginPath(); ctx.arc(e.sz*.97,-e.sz*.3,2,0,Math.PI*2); ctx.fill();
+}
+function _bear(e,fl){
+  ctx.fillStyle=fl?'#fff':e.col;
+  ctx.beginPath(); ctx.ellipse(0,0,e.sz,e.sz*.82,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#8a6540';
+  ctx.beginPath(); ctx.arc(e.sz*.68,-e.sz*.38,e.sz*.62,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#6a4a28';
+  ctx.beginPath(); ctx.arc(e.sz*.44,-e.sz*.82,e.sz*.22,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(e.sz*.88,-e.sz*.82,e.sz*.22,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#180000';
+  ctx.beginPath(); ctx.arc(e.sz*.56,-e.sz*.42,2.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(e.sz*.85,-e.sz*.42,2.5,0,Math.PI*2); ctx.fill();
+}
+function _goblin(e,fl){
+  ctx.fillStyle=fl?'#fff':e.col;
+  ctx.beginPath(); ctx.ellipse(0,0,e.sz*.68,e.sz,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#608040';
+  ctx.beginPath(); ctx.arc(0,-e.sz*.68,e.sz*.62,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ffff00';
+  ctx.beginPath(); ctx.arc(-e.sz*.22,-e.sz*.74,2.2,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(e.sz*.22,-e.sz*.74,2.2,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=fl?'#fff':'#8a6030'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(e.sz*.55,-e.sz*.28); ctx.lineTo(e.sz*1.36,-e.sz*1.18); ctx.stroke();
+}
+function _alpha(e,fl,pulse){
+  ctx.fillStyle='rgba(180,140,40,'+(0.14*pulse)+')';
+  ctx.beginPath(); ctx.arc(0,0,e.sz*1.8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#c8a848';
+  ctx.beginPath(); ctx.ellipse(0,0,e.sz,e.sz*.72,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#d6b858';
+  ctx.beginPath(); ctx.arc(e.sz*.84,-e.sz*.33,e.sz*.58,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#8a6020';
+  ctx.beginPath(); ctx.arc(e.sz*.58,-e.sz*.28,e.sz*.44,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ff8800'; ctx.shadowBlur=6; ctx.shadowColor='#ff8800';
+  ctx.beginPath(); ctx.arc(e.sz*.98,-e.sz*.33,3,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+}
+function _troll(e,fl,pulse){
+  ctx.strokeStyle='rgba(80,60,30,'+(0.25*pulse)+')'; ctx.lineWidth=2;
+  for(var i=0;i<6;i++){
+    var a=(i/6)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*e.sz,Math.sin(a)*e.sz);
+    ctx.lineTo(Math.cos(a)*(e.sz*1.85+pulse*8),Math.sin(a)*(e.sz*1.85+pulse*8));
+    ctx.stroke();
+  }
+  ctx.fillStyle=fl?'#fff':'#506040';
+  ctx.beginPath(); ctx.ellipse(0,4,e.sz,e.sz*.88,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#6a7a50';
+  ctx.beginPath(); ctx.ellipse(0,10,e.sz*.58,e.sz*.52,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#5a7040';
+  ctx.beginPath(); ctx.arc(0,-e.sz*.68,e.sz*.74,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=fl?'#fff':'#3c4e2c';
+  for(var j=0;j<5;j++){
+    ctx.beginPath(); ctx.arc((j-2)*e.sz*.34,-e.sz*.38+(j%2)*e.sz*.2,e.sz*.1,0,Math.PI*2); ctx.fill();
+  }
+  ctx.fillStyle='#cc2020'; ctx.shadowBlur=10; ctx.shadowColor='#ff0000';
+  ctx.beginPath(); ctx.arc(-e.sz*.27,-e.sz*.76,5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(e.sz*.27,-e.sz*.76,5,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=fl?'#fff':'#4a6038';
+  ctx.beginPath(); ctx.ellipse(-e.sz*1.08,0,e.sz*.3,e.sz*.68,-.3,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(e.sz*1.08,0,e.sz*.3,e.sz*.68,.3,0,Math.PI*2); ctx.fill();
+  if(e.atkAnim>0){
+    ctx.fillStyle='rgba(200,80,20,'+(e.atkAnim/14*.45)+')';
+    ctx.beginPath(); ctx.arc(0,0,e.sz*2.4,0,Math.PI*2); ctx.fill();
+  }
+}
+
+function drawPlayer(){
+  if(!P.alive) return;
+  if(P.iframes>0 && Math.floor(P.iframes/4)%2===0) return;
+  var bob=Math.sin(P.animF*1.6)*1.8;
+
+  // Invisible: ghost shimmer
+  if(P.invisible){
+    ctx.globalAlpha = 0.25 + Math.sin(tick*0.2)*0.1;
+  }
+
+  ctx.save(); ctx.translate(P.x, P.y+bob);
+
+  var d=P.facing;
+  ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0,13,11,4.5,0,0,Math.PI*2); ctx.fill();
+
+  // Aim cone — always visible in white, turns blue when firing
+  var mwx = mouse.wx + cam.x;
+  var mwy = mouse.wy + cam.y;
+  var atkAngle = Math.atan2(mwy - P.y - bob, mwx - P.x);
+
+  if(P.atkAnim>0){
+    // Firing — blue cone
+    var ag=P.atkAnim/12;
+    ctx.strokeStyle='rgba(80,180,255,'+(ag*.9)+')'; ctx.lineWidth=2;
+    ctx.fillStyle='rgba(80,180,255,'+(ag*.18)+')';
+  } else {
+    // Idle aim — white subtle cone
+    ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1;
+    ctx.fillStyle='rgba(255,255,255,0.05)';
+  }
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.arc(0, 0, P.atkRange, atkAngle-CONE_HALF, atkAngle+CONE_HALF);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Skirt / lower body
+  ctx.fillStyle='#5a3a7a';
+  ctx.beginPath(); ctx.moveTo(-9,6); ctx.lineTo(9,6); ctx.lineTo(12,18); ctx.lineTo(-12,18); ctx.closePath(); ctx.fill();
+  // Legs
+  ctx.fillStyle='#d4a870';
+  ctx.fillRect(-6,17,4,8); ctx.fillRect(2,17,4,8);
+  // Boots
+  ctx.fillStyle='#3a2010';
+  ctx.fillRect(-7,23,5,4); ctx.fillRect(1,23,5,4);
+
+  // Body / tunic
+  ctx.fillStyle='#4a8a48';
+  ctx.beginPath(); ctx.roundRect(-8,-4,16,12,3); ctx.fill();
+  // Belt
+  ctx.fillStyle='#7a5010'; ctx.fillRect(-8,5,16,3);
+  ctx.fillStyle='#d4a020'; ctx.beginPath(); ctx.arc(0,6.5,2.5,0,Math.PI*2); ctx.fill();
+
+  // Long hair — back layer (behind head)
+  ctx.fillStyle='#2a1208';
+  ctx.beginPath(); ctx.ellipse(-1*d, 2, 7, 14, 0.15*d, 0, Math.PI*2); ctx.fill();
+
+  // Head
+  ctx.fillStyle='#d4a870'; ctx.beginPath(); ctx.arc(0,-10,8.5,0,Math.PI*2); ctx.fill();
+
+  // Long hair — front strands
+  ctx.fillStyle='#3a1a08';
+  ctx.beginPath(); ctx.ellipse(-5*d,-8,3,12,-.2*d,0,Math.PI*2); ctx.fill();
+  // Top hair bun/flow
+  ctx.fillStyle='#2a1208';
+  ctx.beginPath(); ctx.arc(0,-18,6,Math.PI,0); ctx.fill();
+  ctx.beginPath(); ctx.arc(4*d,-16,4,Math.PI*1.2,Math.PI*2); ctx.fill();
+
+  // Eyes — slightly bigger, feminine
+  ctx.fillStyle='#1a1a1a'; ctx.beginPath(); ctx.arc(3*d,-11,2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(3.8*d,-11.5,0.7,0,Math.PI*2); ctx.fill();
+  // Eyelash hint
+  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(1*d,-9); ctx.lineTo(2*d,-8.2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(3*d,-9); ctx.lineTo(3*d,-8.1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5*d,-9); ctx.lineTo(4*d,-8.2); ctx.stroke();
+
+  // Arms
+  ctx.fillStyle='#d4a870';
+  ctx.beginPath(); ctx.ellipse(-9*d,1,3,6,-.25,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9*d,1,3,6,.25,0,Math.PI*2); ctx.fill();
+  // Sleeve cuffs
+  ctx.fillStyle='#4a8a48';
+  ctx.beginPath(); ctx.ellipse(-9*d,-3,3.5,3,-.25,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(9*d,-3,3.5,3,.25,0,Math.PI*2); ctx.fill();
+
+  // Arms raise slightly when attacking
+  if(P.atkAnim>0){
+    var wf = P.atkAnim/12;
+    // Subtle hand glow — no orb, just wave energy leaving hands
+    ctx.strokeStyle='rgba(140,230,255,'+(wf*.4)+')'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(10*d, 0, 8*(1-wf*0.3), 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha=1; // reset in case invisible
+
+  // Bars above Mandy — recharge + HP + invisibility stacked
+  var bw=48, bh=5, bx=P.x-bw/2, by=P.y-56+bob;
+
+  // Attack recharge bar (top)
+  var rechargePct = P.atkCdMax>0 ? 1 - (P.atkCd/P.atkCdMax) : 1;
+  ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle = rechargePct>=1 ? '#a0e060' : '#4a7a28';
+  ctx.fillRect(bx,by,bw*rechargePct,bh);
+
+  // HP bar
+  var hby=by+bh+2;
+  ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(bx,hby,bw,bh);
+  ctx.fillStyle='#c03030'; ctx.fillRect(bx,hby,bw*(P.hp/P.maxHp),bh);
+
+  // Invisibility bar
+  var iby=hby+bh+2;
+  ctx.fillStyle='rgba(0,0,0,.7)'; ctx.fillRect(bx,iby,bw,bh);
+  var invisPct = P.invisible ? (P.invisTimer/P.invisDuration) : (P.invisCd>0 ? (1-P.invisCd/P.invisCdMax) : 1);
+  ctx.fillStyle = P.invisible ? '#40ffcc' : (P.invisCd>0 ? '#2a6070' : '#40c8e0');
+  ctx.fillRect(bx,iby,bw*invisPct,bh);
+
+  // Name label
+  ctx.fillStyle='rgba(200,220,180,.85)';
+  ctx.font='bold 9px Cinzel'; ctx.textAlign='center';
+  ctx.fillText('MANDY', P.x, by-3);
+  ctx.textAlign='left';
+}
+
+// ── GAME LOOP ──────────────────────────
+var rafId=null;
+var paused=false;
+
+function loop(){
+  if(!running) return;
+  update();
+  render();
+  rafId=requestAnimationFrame(loop);
+}
+
+function togglePause(){
+  if(!running && !paused) return;
+  paused=!paused;
+  if(paused){
+    cancelAnimationFrame(rafId);
+    // Inject live stats
+    document.getElementById('pauseMandyStats').innerHTML = mandyStatsHTML();
+    sh('pauseScreen',true);
+    document.getElementById('pauseBtn').textContent='▶ CONTINUAR';
+  } else {
+    sh('pauseScreen',false);
+    document.getElementById('pauseBtn').textContent='⏸ PAUSA';
+    loop();
+  }
+}
+
+function quitToMenu(){
+  paused=false; running=false;
+  cancelAnimationFrame(rafId);
+  sh('pauseScreen',false);
+  sh('titleScreen',true);
+  renderRunList();
+  document.getElementById('pauseBtn').textContent='⏸ PAUSA';
+}
+
+// ── MULTI-RUN SYSTEM ───────────────────
+// Each run stored as { name, save:{totalExp,dmgMult,hpBonus,spdMult,runs}, created }
+var allRuns = [];
+var activeRunIdx = -1;
+
+function loadRuns(){
+  try {
+    allRuns = JSON.parse(localStorage.getItem('lagrieta_runs')||'[]');
+    // Sanitize all existing runs to fix old/broken saves
+    allRuns = allRuns.map(function(r){ r.save = sanitizeSave(r.save||{}); return r; });
+  } catch(e){ allRuns=[]; }
+}
+function saveRuns(){
+  try { localStorage.setItem('lagrieta_runs', JSON.stringify(allRuns)); } catch(e){}
+}
+
+function renderRunList(){
+  loadRuns();
+  var list = document.getElementById('runList');
+  if(allRuns.length===0){
+    list.innerHTML='<div style="text-align:center;color:#4a6040;font-size:13px;letter-spacing:2px;padding:20px">No hay partidas guardadas.<br>Crea una nueva.</div>';
+    return;
+  }
+  list.innerHTML = allRuns.map(function(r,i){
+    return '<div style="background:rgba(255,255,255,.05);border:1px solid #2a4820;border-radius:3px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="loadRun('+i+')" onmouseover="this.style.borderColor=\'#7ab648\'" onmouseout="this.style.borderColor=\'#2a4820\'">'
+      +'<div><div style="font-family:Cinzel,serif;font-size:13px;color:#a8e060;letter-spacing:2px">'+r.name+'</div>'
+      +'<div style="font-size:11px;color:#4a6040;margin-top:3px">EXP: '+r.save.totalExp+' &nbsp;·&nbsp; Carreras: '+r.save.runs+'</div></div>'
+      +'<div style="display:flex;gap:8px">'
+      +'<button onclick="event.stopPropagation();deleteRun('+i+')" style="font-size:10px;background:rgba(180,40,40,.3);border:1px solid #602020;color:#c06060;padding:4px 10px;cursor:pointer;border-radius:2px">🗑</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+function loadRun(idx){
+  activeRunIdx = idx;
+  save = sanitizeSave(JSON.parse(JSON.stringify(allRuns[idx].save)));
+  sh('titleScreen',false);
+  generateLabyrinth(); buildWorld(); resetPlayer(); spawnAll();
+  cam.x = P.x - W/2; cam.y = P.y - H/2;
+  running=true;
+  var z=document.getElementById('zoneMsg');
+  z.style.opacity='1'; setTimeout(function(){ z.style.opacity='0'; },2800);
+  loop();
+}
+
+function deleteRun(idx){
+  allRuns.splice(idx,1);
+  saveRuns(); renderRunList();
+}
+
+function openNewRunScreen(){
+  document.getElementById('titleScreen').classList.add('off');
+  document.getElementById('newRunScreen').classList.remove('off');
+  try{ document.getElementById('runNameInput').value=''; }catch(e){}
+}
+
+// ── STAT PREVIEW ───────────────────────
+function statsHTML(dmgB, hpB, spdM){
+  var hp  = ri(100,130) + hpB;
+  var dmg = ri(60,70) + dmgB;
+  var spd = (rng(2.0,2.2) * spdM).toFixed(2);
+  var range = ri(120,180);
+  var reload = (ri(180,210)/60).toFixed(1);
+  return {hp:hp,dmg:dmg,spd:spd,range:range,reload:reload,
+    html:'<div class="si"><span class="sn">Vida</span><span class="sv">'+hp+'</span></div>'
+        +'<div class="si"><span class="sn">Daño</span><span class="sv">'+dmg+'</span></div>'
+        +'<div class="si"><span class="sn">Velocidad</span><span class="sv">'+spd+'</span></div>'
+        +'<div class="si"><span class="sn">Rango</span><span class="sv">'+range+'</span></div>'
+        +'<div class="si"><span class="sn">Recarga</span><span class="sv">'+reload+'s</span></div>'
+        +'<div class="si"><span class="sn">Invisibilidad</span><span class="sv">7s/CD20s</span></div>'
+  };
+}
+
+function previewStats(){
+  var st = statsHTML(save.dmgBonus, save.hpBonus, save.spdMult);
+  document.getElementById('newRunStats').innerHTML = st.html;
+}
+
+function mandyStatsHTML(){
+  return '<div class="si"><span class="sn">Vida max</span><span class="sv">'+P.maxHp+'</span></div>'
+        +'<div class="si"><span class="sn">Vida actual</span><span class="sv">'+P.hp+'</span></div>'
+        +'<div class="si"><span class="sn">Daño</span><span class="sv">'+P.dmg+'</span></div>'
+        +'<div class="si"><span class="sn">Velocidad</span><span class="sv">'+P.spd.toFixed(2)+'</span></div>'
+        +'<div class="si"><span class="sn">Rango</span><span class="sv">'+P.atkRange+'</span></div>'
+        +'<div class="si"><span class="sn">Nivel</span><span class="sv">'+P.level+'</span></div>';
+}
+
+function refreshDeathScreen(){
+  document.getElementById('totalExpDisplay').textContent='EXP TOTAL: '+Math.floor(save.totalExp);
+  var types=['dmg','hp','spd'];
+  var ids=['upDmg','upHp','upSpd'];
+  for(var i=0;i<3;i++){
+    var t=types[i], cost=COSTS[t];
+    var canAfford=save.totalExp>=cost;
+    document.getElementById('cost'+t.charAt(0).toUpperCase()+t.slice(1)).textContent=cost+' EXP';
+    document.getElementById(ids[i]).style.opacity=canAfford?'1':'0.4';
+    document.getElementById(ids[i]).style.cursor=canAfford?'pointer':'not-allowed';
+    var prevEl=document.getElementById('preview'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(t==='dmg')      prevEl.textContent='→ '+(P.baseDmg+save.dmgBonus+P.baseDmg*0.02).toFixed(1)+' dmg (+2%)';
+    else if(t==='hp')  prevEl.textContent='→ '+(P.baseHp+save.hpBonus+P.baseHp*0.05).toFixed(0)+' HP (+5%)';
+    else               prevEl.textContent='→ '+(P.baseSpd*(save.spdMult+0.03)).toFixed(2)+' vel (+3%)';
+  }
+}
+
+function showDeath(){
+  running=false;
+  if(rafId) cancelAnimationFrame(rafId);
+  document.getElementById('expGained').textContent='+'+Math.floor(sessExp)+' XP ESTA RUN';
+  document.getElementById('noExpMsg').style.display='none';
+  document.getElementById('deathMandyStats').innerHTML = mandyStatsHTML();
+  refreshDeathScreen();
+  sh('deathScreen',true);
+}
+
+function chooseUpgrade(type){
+  var cost=COSTS[type];
+  if(save.totalExp<cost){ document.getElementById('noExpMsg').style.display='block'; return; }
+  document.getElementById('noExpMsg').style.display='none';
+  save.totalExp-=cost;
+  // Upgrades are % of base stat per purchase
+  if(type==='dmg')      save.dmgBonus += P.baseDmg * 0.02;
+  else if(type==='hp')  save.hpBonus  += P.baseHp  * 0.05;
+  else                  save.spdMult  += 0.03;
+  // Persist
+  if(activeRunIdx>=0){ allRuns[activeRunIdx].save=JSON.parse(JSON.stringify(save)); saveRuns(); }
+  // Refresh death screen — update EXP display and card states without launching
+  refreshDeathScreen();
+}
+
+function launchRun(){
+  sh('deathScreen',false);
+  generateLabyrinth(); buildWorld(); resetPlayer(); spawnAll();
+  cam.x = P.x - W/2; cam.y = P.y - H/2;
+  running=true; save.runs++;
+  if(activeRunIdx>=0){ allRuns[activeRunIdx].save=JSON.parse(JSON.stringify(save)); saveRuns(); }
+  var z=document.getElementById('zoneMsg');
+  z.style.opacity='1'; setTimeout(function(){ z.style.opacity='0'; },2800);
+  loop();
+}
+
+function showVictory(){
+  running=false;
+  if(rafId) cancelAnimationFrame(rafId);
+  if(activeRunIdx>=0){ allRuns[activeRunIdx].save=JSON.parse(JSON.stringify(save)); saveRuns(); }
+  document.getElementById('vstats').innerHTML=
+    '<div style="font-family:Cinzel,serif;font-size:13px;letter-spacing:3px;color:#d4a020">ESTADÍSTICAS</div><br>'
+    +mandyStatsHTML().replace(/class="si"/g,'style="display:flex;justify-content:space-between;font-size:14px;margin:3px 0"')
+    +'<br><div style="color:#7ab648">EXP TOTAL: '+save.totalExp+'</div>';
+  sh('victoryScreen',true);
+}
+
+function sh(id,show){
+  var el=document.getElementById(id);
+  if(show) el.classList.remove('off');
+  else el.classList.add('off');
+}
+
+// ── BUTTON WIRING ──────────────────────
+document.getElementById('newRunBtn').addEventListener('click', openNewRunScreen);
+document.getElementById('backBtn').addEventListener('click', function(){
+  document.getElementById('newRunScreen').classList.add('off');
+  document.getElementById('titleScreen').classList.remove('off');
+  renderRunList();
+});
+document.getElementById('createRunBtn').addEventListener('click', function(){
+  try{
+    var nameEl = document.getElementById('runNameInput');
+    var name = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : ('Run '+(allRuns.length+1));
+    var newSave = sanitizeSave({ totalExp:0, dmgBonus:0, hpBonus:0, spdMult:1, runs:0 });
+    allRuns.push({name:name, save:newSave, created:Date.now()});
+    activeRunIdx = allRuns.length-1;
+    save = newSave;
+    saveRuns();
+    document.getElementById('newRunScreen').classList.add('off');
+    generateLabyrinth(); buildWorld(); resetPlayer(); spawnAll();
+    cam.x = P.x - W/2; cam.y = P.y - H/2;
+    running=true; save.runs++;
+    if(activeRunIdx>=0){ allRuns[activeRunIdx].save=JSON.parse(JSON.stringify(save)); saveRuns(); }
+    var z=document.getElementById('zoneMsg');
+    z.style.opacity='1'; setTimeout(function(){ z.style.opacity='0'; },2800);
+    loop();
+  } catch(err){ console.error('createRun error:',err); }
+});
+document.getElementById('replayBtn').addEventListener('click', function(){ sh('victoryScreen',false); sh('titleScreen',true); renderRunList(); });
+document.getElementById('upDmg').addEventListener('click', function(){ chooseUpgrade('dmg'); });
+document.getElementById('upHp').addEventListener('click',  function(){ chooseUpgrade('hp'); });
+document.getElementById('upSpd').addEventListener('click',  function(){ chooseUpgrade('spd'); });
+document.getElementById('skinsBtn').addEventListener('click', function(){
+  sh('deathScreen',false); sh('skinsScreen',true);
+  // Draw Mandy mini portrait
+  var pc = document.getElementById('mandyPreview');
+  var px = pc.getContext('2d');
+  px.clearRect(0,0,56,56);
+  px.save(); px.translate(28,32);
+  px.fillStyle='#4a7a38'; px.beginPath(); px.roundRect(-7,-4,14,13,2); px.fill();
+  px.fillStyle='#5a3a7a'; px.beginPath(); px.moveTo(-8,9); px.lineTo(8,9); px.lineTo(10,18); px.lineTo(-10,18); px.closePath(); px.fill();
+  px.fillStyle='#d4a870'; px.beginPath(); px.arc(0,-10,7,0,Math.PI*2); px.fill();
+  px.fillStyle='#2a1208'; px.beginPath(); px.arc(0,-16,5.5,Math.PI,0); px.fill();
+  px.beginPath(); px.ellipse(-4,-8,2.5,9,-.2,0,Math.PI*2); px.fill();
+  px.fillStyle='#1a1a1a'; px.beginPath(); px.arc(2.5,-11,1.5,0,Math.PI*2); px.fill();
+  px.restore();
+});
+document.getElementById('skinsBackBtn').addEventListener('click', function(){
+  sh('skinsScreen',false); sh('deathScreen',true);
+});
+document.getElementById('playAgainBtn').addEventListener('click', function(){ launchRun(); });
+document.getElementById('skipBtn').addEventListener('click', function(){ launchRun(); });
+
+// Init — cinematic handles loadRuns on completion
+
+window.addEventListener('keydown', function(e){
+  if(e.code==='Space' && running && P.alive && P.atkCd<=0){
+    doAttack(); P.atkCd=P.atkCdMax; P.atkAnim=12;
+  }
+});
+
+// ── CINEMATIC ──────────────────────────
+(function(){
+  var cc = document.getElementById('cinCanvas');
+  var cx = cc.getContext('2d');
+  cc.width  = window.innerWidth;
+  cc.height = window.innerHeight;
+  window.addEventListener('resize', function(){ cc.width=window.innerWidth; cc.height=window.innerHeight; });
+
+  var CW = function(){ return cc.width; };
+  var CH = function(){ return cc.height; };
+
+  // Scene timeline (ms)
+  var SCENES = [
+    { t:0,    dur:3200,  id:'darkness' },   // Pure darkness + distant forest sounds
+    { t:3200, dur:5500,  id:'room' },        // Dim room fades in, El Jefe visible
+    { t:8700, dur:2800,  id:'cough' },       // El Jefe coughs, light flickers
+    { t:11500,dur:5000,  id:'line1' },       // "Mandy… necesito que vayas al bosque."
+    { t:16500,dur:4500,  id:'line2' },       // "Hay algo ahí dentro. Algo que podría… salvarme."
+    { t:21000,dur:4000,  id:'line3' },       // "No sé qué es. Nadie lo sabe. Pero tú puedes encontrarlo."
+    { t:25000,dur:3000,  id:'pause' },       // Mandy nods. Silence.
+    { t:28000,dur:4500,  id:'line4' },       // "El bosque no es como los demás lugares. Ten cuidado."
+    { t:32500,dur:3000,  id:'mandy' },       // Mandy turns, walks toward door
+    { t:35500,dur:5000,  id:'forest' },      // Cut to dark forest exterior
+    { t:40500,dur:3000,  id:'title' },       // Title card fades in
+    { t:43500,dur:1000,  id:'end' }
+  ];
+  var TOTAL = 44500;
+
+  var startTime = Date.now();
+  var done = false;
+
+  // Dialogue lines
+  var LINES = {
+    line1: { speaker:'EL JEFE', text:'Mandy… necesito que vayas al bosque.' },
+    line2:  { speaker:'EL JEFE', text:'Hay algo ahí dentro. Algo que podría… salvarme.' },
+    line3:  { speaker:'EL JEFE', text:'No sé qué es. Nadie lo sabe.\nPero tú puedes encontrarlo.' },
+    line4:  { speaker:'EL JEFE', text:'El bosque no es como los demás lugares.\nTen cuidado.' },
+    mandy:  { speaker:'MANDY',   text:'Voy a volver.' },
+  };
+
+  // Flicker state
+  var flickerVal = 1;
+  var flickerTimer = 0;
+
+  function getScene(t){
+    for(var i=SCENES.length-1;i>=0;i--){
+      if(t >= SCENES[i].t) return SCENES[i];
+    }
+    return SCENES[0];
+  }
+
+  function easeIn(t){ return t*t; }
+  function easeOut(t){ return 1-(1-t)*(1-t); }
+  function clamp01(v){ return Math.max(0,Math.min(1,v)); }
+
+  // Draw El Jefe (silhouette slumped in chair)
+  function drawJefe(x, y, alpha, flicker){
+    cx.save();
+    cx.globalAlpha = alpha * flicker;
+    cx.translate(x, y);
+    // Chair
+    cx.fillStyle='#1a1008';
+    cx.fillRect(-38, 20, 76, 12);
+    cx.fillRect(-38, 20, 8, 60);
+    cx.fillRect(30,  20, 8, 60);
+    cx.fillRect(-38, 32, 76, 8);
+    // Body — slumped
+    cx.fillStyle='#0e0e0e';
+    cx.beginPath(); cx.ellipse(0, 10, 28, 40, 0.15, 0, Math.PI*2); cx.fill();
+    // Head dropped forward
+    cx.beginPath(); cx.arc(8, -36, 18, 0, Math.PI*2); cx.fill();
+    // Faint glow on face — candlelight
+    var fg = cx.createRadialGradient(8,-36,2,8,-36,22);
+    fg.addColorStop(0,'rgba(180,100,30,0.18)');
+    fg.addColorStop(1,'transparent');
+    cx.fillStyle=fg; cx.beginPath(); cx.arc(8,-36,22,0,Math.PI*2); cx.fill();
+    cx.restore();
+  }
+
+  // Draw Mandy (silhouette standing)
+  function drawMandy(x, y, alpha, walkOffset){
+    cx.save();
+    cx.globalAlpha = alpha;
+    cx.translate(x + walkOffset, y);
+    cx.fillStyle='#111';
+    // Body
+    cx.beginPath(); cx.ellipse(0, 0, 14, 28, 0, 0, Math.PI*2); cx.fill();
+    // Head
+    cx.beginPath(); cx.arc(0, -36, 13, 0, Math.PI*2); cx.fill();
+    // Hair
+    cx.beginPath(); cx.ellipse(-4, -32, 8, 16, -0.2, 0, Math.PI*2); cx.fill();
+    // Legs
+    var legSwing = Math.sin(walkOffset * 0.3) * 6;
+    cx.fillRect(-8, 22, 7, 28 + legSwing);
+    cx.fillRect(2,  22, 7, 28 - legSwing);
+    cx.restore();
+  }
+
+  // Draw candle flame
+  function drawCandle(x, y, flicker, alpha){
+    cx.save();
+    cx.globalAlpha = alpha;
+    cx.translate(x, y);
+    // Candle body
+    cx.fillStyle='#c8a060';
+    cx.fillRect(-4, 0, 8, 22);
+    // Flame
+    var fl = 0.85 + flicker * 0.3;
+    var fg2 = cx.createRadialGradient(0,-14*fl,1,0,-10*fl,18*fl);
+    fg2.addColorStop(0,'rgba(255,240,180,0.95)');
+    fg2.addColorStop(0.4,'rgba(255,140,30,0.7)');
+    fg2.addColorStop(1,'transparent');
+    cx.fillStyle=fg2;
+    cx.beginPath(); cx.ellipse(0,-12*fl,6,14*fl,0,0,Math.PI*2); cx.fill();
+    cx.restore();
+  }
+
+  // Draw dark forest silhouette
+  function drawForest(alpha){
+    cx.save();
+    cx.globalAlpha = alpha;
+    var W2=CW(), H2=CH();
+    // Sky — near black
+    var sky=cx.createLinearGradient(0,0,0,H2);
+    sky.addColorStop(0,'#010204');
+    sky.addColorStop(1,'#050a08');
+    cx.fillStyle=sky; cx.fillRect(0,0,W2,H2);
+    // Moon haze
+    var moon=cx.createRadialGradient(W2*0.72,H2*0.18,0,W2*0.72,H2*0.18,120);
+    moon.addColorStop(0,'rgba(180,200,160,0.12)');
+    moon.addColorStop(1,'transparent');
+    cx.fillStyle=moon; cx.fillRect(0,0,W2,H2);
+    // Tree silhouettes
+    cx.fillStyle='#000';
+    var treeData=[
+      [0.0,0.55,0.08,0.6],[0.05,0.48,0.06,0.65],[0.12,0.52,0.09,0.58],
+      [0.18,0.45,0.07,0.7],[0.25,0.5,0.08,0.62],[0.3,0.42,0.06,0.72],
+      [0.38,0.48,0.1,0.65],[0.45,0.44,0.07,0.68],[0.52,0.5,0.09,0.6],
+      [0.58,0.43,0.06,0.74],[0.65,0.47,0.08,0.66],[0.72,0.5,0.07,0.62],
+      [0.78,0.44,0.09,0.7],[0.85,0.48,0.06,0.65],[0.9,0.52,0.08,0.6],
+      [0.96,0.46,0.07,0.68]
+    ];
+    treeData.forEach(function(t){
+      var tx=t[0]*W2, ty=t[1]*H2, tw=t[2]*W2, th=t[3]*H2;
+      // Trunk
+      cx.fillRect(tx-tw*0.06, ty+th*0.5, tw*0.12, th*0.5);
+      // Canopy layers
+      for(var l=0;l<3;l++){
+        var ly=ty+th*0.1*l;
+        var lw=tw*(1-l*0.2);
+        cx.beginPath();
+        cx.moveTo(tx,ly-th*0.15);
+        cx.lineTo(tx-lw/2,ly+th*0.2);
+        cx.lineTo(tx+lw/2,ly+th*0.2);
+        cx.closePath(); cx.fill();
+      }
+    });
+    // Ground
+    cx.fillStyle='#000';
+    cx.fillRect(0, H2*0.82, W2, H2*0.18);
+    cx.restore();
+  }
+
+  // Draw interior room
+  function drawRoom(alpha, flicker){
+    cx.save();
+    cx.globalAlpha = alpha;
+    var W2=CW(), H2=CH();
+    // Walls
+    cx.fillStyle='#0a0806';
+    cx.fillRect(0,0,W2,H2);
+    // Back wall slightly lighter
+    cx.fillStyle='#0f0c08';
+    cx.fillRect(W2*0.1, H2*0.08, W2*0.8, H2*0.7);
+    // Floor
+    cx.fillStyle='#080604';
+    cx.fillRect(0, H2*0.75, W2, H2*0.25);
+    // Ambient candle glow on wall
+    var wg = cx.createRadialGradient(W2*0.38, H2*0.55, 10, W2*0.38, H2*0.55, W2*0.35);
+    wg.addColorStop(0, 'rgba(160,90,20,'+(0.22*flicker)+')');
+    wg.addColorStop(1, 'transparent');
+    cx.fillStyle=wg; cx.fillRect(0,0,W2,H2);
+    cx.restore();
+  }
+
+  function cinTick(){
+    if(done) return;
+    requestAnimationFrame(cinTick);
+
+    var elapsed = Date.now() - startTime;
+    var W2=CW(), H2=CH();
+
+    // Flicker
+    flickerTimer--;
+    if(flickerTimer<=0){
+      flickerVal = 0.82 + Math.random()*0.22;
+      flickerTimer = Math.floor(3 + Math.random()*8);
+    }
+
+    cx.clearRect(0,0,W2,H2);
+    cx.fillStyle='#000'; cx.fillRect(0,0,W2,H2);
+
+    var scene = getScene(elapsed);
+    var sceneT = elapsed - scene.t;
+    var sceneP = clamp01(sceneT / scene.dur);
+
+    if(scene.id==='darkness'){
+      // Pure black with very faint wind text
+      var windAlpha = sceneP > 0.5 ? easeIn((sceneP-0.5)*2)*0.18 : 0;
+      cx.fillStyle='rgba(100,130,100,'+windAlpha+')';
+      cx.font='italic 13px Crimson Text';
+      cx.textAlign='center';
+      cx.fillText('… Skogfra Jegersmelg …', W2/2, H2*0.55);
+    }
+    else if(scene.id==='room'||scene.id==='cough'){
+      var roomAlpha = scene.id==='room' ? easeOut(clamp01(sceneP*2)) : 1;
+      var flk = scene.id==='cough' && sceneP>0.3 && sceneP<0.55 ?
+        (0.3 + Math.random()*0.4) : flickerVal;
+      drawRoom(roomAlpha, flk);
+      drawCandle(W2*0.38, H2*0.52, Math.sin(elapsed*0.003), roomAlpha);
+      drawJefe(W2*0.35, H2*0.52, roomAlpha, flk);
+      drawMandy(W2*0.65, H2*0.5, roomAlpha, 0);
+      if(scene.id==='cough' && sceneP>0.28 && sceneP<0.6){
+        cx.globalAlpha=(1-(sceneP-0.28)/0.32)*0.6;
+        cx.fillStyle='#fff';
+        cx.font='bold 11px Cinzel';
+        cx.textAlign='center';
+        cx.fillText('*tos*', W2*0.35, H2*0.32);
+        cx.globalAlpha=1;
+      }
+    }
+    else if(scene.id==='line1'||scene.id==='line2'||scene.id==='line3'||scene.id==='line4'){
+      drawRoom(1, flickerVal);
+      drawCandle(W2*0.38, H2*0.52, Math.sin(elapsed*0.003), 1);
+      drawJefe(W2*0.35, H2*0.52, 1, flickerVal);
+      drawMandy(W2*0.65, H2*0.5, 1, 0);
+      // Dialogue
+      var line = LINES[scene.id];
+      var lineAlpha = sceneP<0.12 ? sceneP/0.12 : (sceneP>0.85 ? (1-sceneP)/0.15 : 1);
+      // Dialogue box
+      cx.save();
+      cx.globalAlpha = lineAlpha * 0.92;
+      cx.fillStyle='rgba(4,6,4,0.88)';
+      cx.fillRect(W2*0.1, H2*0.78, W2*0.8, H2*0.17);
+      cx.strokeStyle='rgba(100,140,80,0.4)';
+      cx.lineWidth=1;
+      cx.strokeRect(W2*0.1, H2*0.78, W2*0.8, H2*0.17);
+      cx.fillStyle='#8ab870';
+      cx.font='bold 11px Cinzel';
+      cx.textAlign='left';
+      cx.fillText(line.speaker, W2*0.12, H2*0.815);
+      cx.fillStyle='#d8e8c8';
+      cx.font='15px Crimson Text';
+      var parts2=line.text.split('\n');
+      parts2.forEach(function(pt,i){ cx.fillText(pt, W2*0.12, H2*0.845+i*22); });
+      cx.restore();
+    }
+    else if(scene.id==='pause'){
+      drawRoom(1, flickerVal);
+      drawCandle(W2*0.38, H2*0.52, Math.sin(elapsed*0.003), 1);
+      drawJefe(W2*0.35, H2*0.52, 1, flickerVal);
+      drawMandy(W2*0.65, H2*0.5, 1, 0);
+      // Mandy's line fading in
+      var mAlpha = sceneP<0.3 ? sceneP/0.3 : (sceneP>0.75 ? (1-sceneP)/0.25 : 1);
+      var mLine = LINES['mandy'];
+      cx.save();
+      cx.globalAlpha = mAlpha * 0.92;
+      cx.fillStyle='rgba(4,6,4,0.88)';
+      cx.fillRect(W2*0.1, H2*0.78, W2*0.8, H2*0.12);
+      cx.strokeStyle='rgba(100,140,80,0.4)'; cx.lineWidth=1;
+      cx.strokeRect(W2*0.1, H2*0.78, W2*0.8, H2*0.12);
+      cx.fillStyle='#a0e060'; cx.font='bold 11px Cinzel'; cx.textAlign='left';
+      cx.fillText(mLine.speaker, W2*0.12, H2*0.815);
+      cx.fillStyle='#d8e8c8'; cx.font='15px Crimson Text';
+      cx.fillText(mLine.text, W2*0.12, H2*0.845);
+      cx.restore();
+    }
+    else if(scene.id==='mandy'){
+      drawRoom(1, flickerVal);
+      drawCandle(W2*0.38, H2*0.52, Math.sin(elapsed*0.003), 1);
+      drawJefe(W2*0.35, H2*0.52, 1, flickerVal);
+      // Mandy walks away
+      var walkX = sceneP * W2 * 0.45;
+      drawMandy(W2*0.65, H2*0.5, 1, walkX);
+    }
+    else if(scene.id==='forest'){
+      var tAlpha = easeOut(clamp01(sceneP*1.5));
+      // Crossfade from room
+      if(sceneP<0.35){
+        var roomFade = 1 - sceneP/0.35;
+        drawRoom(roomFade, flickerVal);
+        drawCandle(W2*0.38, H2*0.52, Math.sin(elapsed*0.003), roomFade);
+        drawJefe(W2*0.35, H2*0.52, roomFade*0.5, flickerVal);
+      }
+      drawForest(tAlpha);
+      // Mandy tiny silhouette entering forest
+      var mfAlpha = sceneP>0.4 ? easeOut((sceneP-0.4)/0.6) : 0;
+      cx.save();
+      cx.globalAlpha = mfAlpha;
+      cx.fillStyle='#000';
+      var mfx = W2*0.45 + sceneP*W2*0.12;
+      var mfy = H2*0.78;
+      cx.beginPath(); cx.arc(mfx,mfy-10,5,0,Math.PI*2); cx.fill();
+      cx.fillRect(mfx-4, mfy-5, 8, 12);
+      cx.restore();
+    }
+    else if(scene.id==='title'){
+      drawForest(1);
+      var tAlpha2 = sceneP<0.3 ? sceneP/0.3 : (sceneP>0.75?(1-sceneP)/0.25:1);
+      cx.save();
+      cx.globalAlpha = tAlpha2;
+      cx.fillStyle='rgba(0,0,0,0.55)'; cx.fillRect(0,0,W2,H2);
+      cx.fillStyle='#e8f8d8';
+      cx.font='bold '+Math.floor(W2*0.048)+'px Cinzel';
+      cx.textAlign='center';
+      cx.fillText('LA GRIETA', W2/2, H2*0.46);
+      cx.fillStyle='rgba(122,182,72,0.8)';
+      cx.font='13px Cinzel';
+      cx.letterSpacing='6px';
+      cx.fillText('SKOGFRA  JEGERSMELG', W2/2, H2*0.54);
+      cx.restore();
+    }
+    else if(scene.id==='end'){
+      // Fade to black then show menu
+      var fade = clamp01(sceneP);
+      cx.fillStyle='rgba(0,0,0,'+fade+')'; cx.fillRect(0,0,W2,H2);
+      if(fade>=0.98 && !done){ done=true; skipCinematic(); }
+    }
+
+    // Vignette always
+    var vig=cx.createRadialGradient(W2/2,H2/2,H2*0.2,W2/2,H2/2,H2*0.85);
+    vig.addColorStop(0,'transparent');
+    vig.addColorStop(1,'rgba(0,0,0,0.72)');
+    cx.fillStyle=vig; cx.fillRect(0,0,W2,H2);
+
+    // Auto end
+    if(elapsed>=TOTAL && !done){ done=true; skipCinematic(); }
+  }
+
+  window.skipCinematic = function(){
+    done=true;
+    sh('cinematicScreen',false);
+    sh('titleScreen',true);
+    loadRuns(); renderRunList();
+  };
+
+  cinTick();
+})();
+
+// ── IDLE TITLE BACKGROUND ────────────────
+(function titleBG(){
+  if(running) return;
+  requestAnimationFrame(titleBG);
+  var t=Date.now()/1000;
+  ctx.clearRect(0,0,W,H);
+  var bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#1e3a18'); bg.addColorStop(.5,'#2a4e1e'); bg.addColorStop(1,'#1a3012');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<6;i++){
+    var x=(Math.sin(t*.18+i*1.3)*.5+.5)*W;
+    var y=(Math.cos(t*.13+i*.9)*.5+.5)*H;
+    var g=ctx.createRadialGradient(x,y,0,x,y,220+i*50);
+    g.addColorStop(0,'rgba(80,160,40,.12)'); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+})();
+</script>
+</body>
+</html>
